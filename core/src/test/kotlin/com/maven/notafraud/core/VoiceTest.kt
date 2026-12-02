@@ -182,7 +182,7 @@ class VoiceTest {
         val zone = com.maven.notafraud.core.plan.Time.zone(d.settings.zoneId)
         assertEquals(com.maven.notafraud.core.plan.Time.at(today, 15 * 60 + 30, zone), t.atTime)
         assertEquals(20, t.estMin)
-        val plan = com.maven.notafraud.core.plan.DayPlanner.plan(today, d, com.maven.notafraud.core.plan.Time.at(today, 8 * 60, zone))
+        val plan = com.maven.notafraud.core.plan.DayPlanner().plan(today, d, com.maven.notafraud.core.plan.Time.at(today, 8 * 60, zone))
         val blocks = plan.blocks.filter { it.taskId == id }
         assertEquals(1, blocks.size)
         assertEquals(t.atTime, blocks.single().start)

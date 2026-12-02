@@ -337,7 +337,7 @@ object Actions {
     // ---- Do later / not today ------------------------------------------------------------
 
     private fun defer(d: AppData, id: String, until: Long, now: Long) = d.copy(tasks = d.tasks.map {
-        if (it.id == id) it.copy(notBefore = until, deferrals = (it.deferrals + now).takeLast(50)) else it
+        if (it.id == id) it.copy(notBefore = until, atTime = null, deferrals = (it.deferrals + now).takeLast(50)) else it
     }).let { if (it.active?.taskId == id) stopSession(it, now) else it }
 
     /** Off today's plan; back tomorrow. */
@@ -566,7 +566,8 @@ object Actions {
     /** Puts a task on the to-do list at a level: ASAP / on [day] / between [from] and [to] / someday. */
     fun setHorizon(d: AppData, id: String, h: com.maven.notafraud.core.model.Horizon?, day: LocalDate?, from: LocalDate?, to: LocalDate?): AppData {
         val zone = Time.zone(d.settings.zoneId)
-        return d.copy(tasks = d.tasks.map { t ->
+        return d.copy(tasks = d.tasks.map { t0 ->
+            val t = if (t0.id == id) t0.copy(atTime = null) else t0
             if (t.id != id) t else when (h) {
                 com.maven.notafraud.core.model.Horizon.ON_DAY -> t.copy(horizon = h, notBefore = Time.at(day!!, 0, zone), dueAt = Time.at(day, 23 * 60 + 59, zone))
                 com.maven.notafraud.core.model.Horizon.WITHIN -> t.copy(horizon = h, notBefore = Time.at(from!!, 0, zone), dueAt = Time.at(to!!, 23 * 60 + 59, zone))

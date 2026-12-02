@@ -78,8 +78,8 @@ fun VoiceScreen(data: AppData) {
                 Text("Talk to Not a Fraud", style = MaterialTheme.typography.titleMedium)
                 Text(
                     "Hold the glasses' touch pad (their assistant button). After \"Go ahead\", say \"task …\" or \"prompt …\" (or just talk and answer \"task or prompt?\").\n" +
-                        "• \"Task finish the lab memo by Friday\" → to-do list (also \"tomorrow\", \"on Monday\", \"someday\")\n" +
-                        "• \"Claude, what's a good fin efficiency for …\" → answer arrives as a notification\n" +
+                        "• To-do: \"send a task to…\", \"remind me to…\", \"I need to…\", \"don't forget to…\" — with a day (\"tomorrow\", \"by Friday\"), a time (\"at 3:30\" puts it in the plan right then, \"by 5 pm\", \"in 20 minutes\") and a length (\"for 45 minutes\")\n" +
+                        "• Claude: \"ask Claude…\", \"send a prompt…\", \"quick question…\", or any question (\"what's…\", \"how do…\") → answer as a notification\n" +
                         "Before anything is sent it reads it back and asks \"Send it?\", so it works without looking at the phone.",
                     style = MaterialTheme.typography.bodySmall, color = Palette.textDim,
                 )

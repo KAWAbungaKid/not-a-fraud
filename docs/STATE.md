@@ -731,3 +731,13 @@ chosen and what was said, then "Send task/prompt?" in case of mishearing. `Setti
 with `Speaker.say(onCall = true)` (USAGE_VOICE_COMMUNICATION → the listening headset); each question asked twice at
 most; NO → "say it again" (3 tries); the final "Added." / "Sent to Claude." plays on the speaker choice after the mic
 closes. Screen: Send / Redo / Cancel while waiting.
+
+### v0.16.2 (2026-12-02): fluent cues and timed tasks
+Maven: "send a task to do the dishes" should go straight to "Task: do the dishes"; "…at 3:30pm" should put it at that
+time; more cue words, less exact phrasing. `VoiceCommand` rewritten around cue lists (FILLER stripped repeatedly incl.
+"can you / could you / go ahead and"; CLAUDE_CUES checked before TASK_CUES so "ask Claude to add…" is a prompt; a
+question start with no cue → Claude; "do" deliberately not a question start). `task()` pulls out length ("for 45
+minutes"), part of day ("tonight", "this afternoon"), time ("at 3:30 pm", "at 3", "noon", "by 5 pm" = due time,
+"in 20 minutes" needs the clock) and day words anywhere in the sentence. New `Task.atTime`: the planner puts the whole
+task at that instant as a fixed TASK block (HARD), counted in `allotted` so it isn't placed twice; `defer` and
+`setHorizon` clear it. `parse(raw, today, clock)`.

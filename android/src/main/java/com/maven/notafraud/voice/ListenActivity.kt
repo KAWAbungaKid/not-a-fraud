@@ -178,7 +178,7 @@ class ListenActivity : ComponentActivity() {
         val today = Graph.today()
 
         var kind: VoiceKind
-        var intent: VoiceIntent = VoiceCommand.parse(first, today)
+        var intent: VoiceIntent = VoiceCommand.parse(first, today, clock())
         when (intent) {
             is VoiceIntent.AddTask -> kind = VoiceKind.TASK
             is VoiceIntent.AskClaude -> kind = VoiceKind.CLAUDE
@@ -227,9 +227,11 @@ class ListenActivity : ComponentActivity() {
 
     /** [content] as a task or a prompt, whatever command words it does or doesn't start with. */
     private fun build(kind: VoiceKind, content: String, today: java.time.LocalDate): VoiceIntent? = when (kind) {
-        VoiceKind.TASK -> (VoiceCommand.parse(content, today) as? VoiceIntent.AddTask) ?: (VoiceCommand.task(content, today) as? VoiceIntent.AddTask)
-        VoiceKind.CLAUDE -> (VoiceCommand.parse(content, today) as? VoiceIntent.AskClaude) ?: content.trim().ifBlank { null }?.let { VoiceIntent.AskClaude(it) }
+        VoiceKind.TASK -> (VoiceCommand.parse(content, today, clock()) as? VoiceIntent.AddTask) ?: (VoiceCommand.task(content, today, clock()) as? VoiceIntent.AddTask)
+        VoiceKind.CLAUDE -> (VoiceCommand.parse(content, today, clock()) as? VoiceIntent.AskClaude) ?: content.trim().ifBlank { null }?.let { VoiceIntent.AskClaude(it) }
     }
+
+    private fun clock(): java.time.LocalTime = java.time.LocalTime.now(Graph.zone)
 
     private suspend fun endQuietly() {
         if (phase == Recognizer.errorText(android.speech.SpeechRecognizer.ERROR_NO_MATCH)) ask("Didn't catch that.")
@@ -339,7 +341,7 @@ class ListenActivity : ComponentActivity() {
                         TextButton(onClick = { finish() }) { Text("Close") }
                     }
                     Text(
-                        "Say \"task …\" (add \"by Friday\", \"tomorrow\", \"someday\") or \"prompt …\" / \"Claude …\".",
+                        "\"Send a task to do the dishes at 3:30\", \"remind me to…\", \"ask Claude…\", or just ask a question.",
                         style = MaterialTheme.typography.bodySmall, color = Palette.textDim, modifier = Modifier.padding(top = 6.dp),
                     )
                 }

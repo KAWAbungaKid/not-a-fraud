@@ -228,6 +228,17 @@ class DayPlanner(
             )
             fixedPractice[t.id] = len
         }
+        // A to-do with a set time ("do the dishes at 3:30 pm"): there, for its whole estimate.
+        for (t in open) {
+            val at = t.atTime ?: continue
+            if (t.kind == TaskKind.PRACTICE || Time.dateOf(at, zone) != date) continue
+            val len = Scorer.minutesLeft(t).coerceIn(5, 240)
+            fixed += PlanBlock(
+                start = at, end = at + len * Time.MIN, kind = BlockKind.TASK, title = t.title, taskId = t.id,
+                projectId = t.projectId, mode = AnchorMode.HARD, picked = t.id in picks,
+            )
+            fixedPractice[t.id] = len
+        }
         val wk = data.workout
         for (r in data.routine) {
             if (r.reserveMin <= 0 || !r.enabled || date.dayOfWeek.value !in r.days) continue

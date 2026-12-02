@@ -130,6 +130,8 @@ data class Task(
     val fixedDays: Set<Int> = emptySet(),
     val fixedStartMin: Int? = null,
     val fixedLenMin: Int? = null,
+    /** One-off set time ("do the dishes at 3:30"): the planner puts the whole task at exactly this instant. */
+    val atTime: Long? = null,
 )
 
 /** To-do list levels. */

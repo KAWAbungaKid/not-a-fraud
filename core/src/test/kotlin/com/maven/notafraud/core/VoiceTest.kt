@@ -69,7 +69,7 @@ class VoiceTest {
     }
 
     @Test fun unclearAndEmpty() {
-        assertIs<VoiceIntent.Unclear>(VoiceCommand.parse("what time is the game", today))
+        assertIs<VoiceIntent.Unclear>(VoiceCommand.parse("the game tonight", today))
         assertEquals(VoiceIntent.Empty, VoiceCommand.parse("  ", today))
         assertEquals(VoiceIntent.Empty, VoiceCommand.parse("task", today))
     }
@@ -117,5 +117,74 @@ class VoiceTest {
         assertEquals(VoiceKind.CLAUDE, VoiceCommand.pickKind("prompt"))
         assertEquals(VoiceKind.TASK, VoiceCommand.bareKind("Task."))
         assertEquals(VoiceKind.CLAUDE, VoiceCommand.bareKind("prompt"))
+    }
+
+    private val clock = java.time.LocalTime.of(0, 44)
+    private fun t2(s: String) = assertIs<VoiceIntent.AddTask>(VoiceCommand.parse(s, today, clock))
+
+    @Test fun fluentCues() {
+        assertEquals("Do the dishes", t2("Send a task to do the dishes").title)
+        assertEquals("Do the dishes", t2("can you add a task to do the dishes").title)
+        assertEquals("Call the bank", t2("I need to call the bank").title)
+        assertEquals("Take out the trash", t2("Don't forget to take out the trash").title)
+        assertEquals("Buy milk", t2("okay so remind me to buy milk").title)
+        val p = assertIs<VoiceIntent.AskClaude>(VoiceCommand.parse("Send a prompt asking how heat pipes work", today))
+        assertEquals("how heat pipes work", p.prompt)
+        assertIs<VoiceIntent.AskClaude>(VoiceCommand.parse("What's the density of aluminum?", today))
+        assertIs<VoiceIntent.AskClaude>(VoiceCommand.parse("quick question, is 6061 weldable", today))
+        assertIs<VoiceIntent.AskClaude>(VoiceCommand.parse("ask Claude to add up my grades", today))
+        assertEquals("explain fin efficiency", assertIs<VoiceIntent.AskClaude>(VoiceCommand.parse("explain fin efficiency", today)).prompt)
+    }
+
+    @Test fun times() {
+        val a = t2("send a task to do the dishes at 3:30pm")
+        assertEquals("Do the dishes", a.title)
+        assertEquals(Horizon.ON_DAY, a.horizon)
+        assertEquals(today, a.day)
+        assertEquals(java.time.LocalTime.of(15, 30), a.at)
+        assertEquals("Task: Do the dishes, today at 3:30 PM.", VoiceCommand.readBack(a, today))
+
+        assertEquals(java.time.LocalTime.of(15, 30), t2("Send a task to do the dishes at 3:30 p.m.").at)
+        assertEquals(java.time.LocalTime.of(15, 0), t2("task do laundry at 3").at)
+        assertEquals(java.time.LocalTime.of(9, 0), t2("task email professor at 9").at)
+        assertEquals(java.time.LocalTime.of(20, 0), t2("task call mom tonight at 8").at)
+        assertEquals(java.time.LocalTime.of(12, 0), t2("task lunch with Sam at noon").at)
+
+        val b = t2("remind me to call the dentist tomorrow at 10 am")
+        assertEquals("Call the dentist", b.title)
+        assertEquals(today.plusDays(1), b.day)
+        assertEquals(java.time.LocalTime.of(10, 0), b.at)
+
+        val c = t2("task pick up the package at 2 pm on friday")
+        assertEquals("Pick up the package", c.title)
+        assertEquals(LocalDate.of(2026, 12, 4), c.day)
+
+        val d = t2("task submit the lab memo by 5 pm")
+        assertEquals("Submit the lab memo", d.title)
+        assertEquals(java.time.LocalTime.of(17, 0), d.dueTime)
+        assertNull(d.at)
+
+        val e = t2("task stretch in 20 minutes")
+        assertEquals(java.time.LocalTime.of(1, 4), e.at)
+
+        val f = t2("task clean my room at 4 pm for 45 minutes")
+        assertEquals("Clean my room", f.title)
+        assertEquals(45, f.estMin)
+        assertEquals(java.time.LocalTime.of(16, 0), f.at)
+        assertEquals(60, t2("task study thermo for an hour").estMin)
+        assertEquals("Added: Clean my room, today at 4 PM, 45 minutes.", VoiceCommand.confirmText(f, today))
+    }
+
+    @Test fun timedTaskIsPlannedAtItsTime() {
+        val i = t2("task do the dishes at 3:30 pm for 20 minutes")
+        val (d, id) = VoiceLog.addTask(AppData(), "x", i, 30, 1000)
+        val t = d.tasks.single { it.id == id }
+        val zone = com.maven.notafraud.core.plan.Time.zone(d.settings.zoneId)
+        assertEquals(com.maven.notafraud.core.plan.Time.at(today, 15 * 60 + 30, zone), t.atTime)
+        assertEquals(20, t.estMin)
+        val plan = com.maven.notafraud.core.plan.DayPlanner.plan(today, d, com.maven.notafraud.core.plan.Time.at(today, 8 * 60, zone))
+        val blocks = plan.blocks.filter { it.taskId == id }
+        assertEquals(1, blocks.size)
+        assertEquals(t.atTime, blocks.single().start)
     }
 }

@@ -604,6 +604,18 @@ data class Settings(
     val textContrast: Int = 0,
     /** Medium lock: the guard also covers the phone's Settings pages that would switch Not a Fraud off or remove it. */
     val guardSettingsPages: Boolean = true,
+    /** Voice assistant (STATE.md § 29). Spoken "Added: ..." / "Sent to Claude" after a command. */
+    val voiceSpeak: Boolean = true,
+    /** Read Claude's answer aloud when it arrives (otherwise just the notification). */
+    val voiceReadAnswers: Boolean = false,
+    /** Claude API model id. */
+    val voiceModel: String = "claude-sonnet-5-5",
+    /** Part of the Bluetooth name to listen with (the glasses); blank = first headset that isn't the speaker choice. */
+    val voiceMicName: String = "",
+    /** Part of the Bluetooth name to speak through when it's connected (earbuds); blank = wherever media plays. */
+    val voiceSpeakerName: String = "",
+    /** Minutes a spoken task starts with. */
+    val voiceTaskMin: Int = 30,
 )
 
 /** A Skyrim-style skill tree (Athletics, Climbing, Music, Magic...). [sport]: practice here can stand in for a workout. */
@@ -797,6 +809,8 @@ data class AppData(
     val seeded: Boolean = false,
     /** Today's generated plan; regenerated on a new day or on Replan. */
     val todayPlan: DayPlan? = null,
+    /** Voice commands and Claude answers, newest last (last 100). */
+    val voice: List<com.maven.notafraud.core.voice.VoiceEntry> = emptyList(),
 )
 
 

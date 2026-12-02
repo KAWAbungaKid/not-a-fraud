@@ -37,6 +37,9 @@ object Notifier {
         nm.createNotificationChannel(NotificationChannel(CH_ALERT, "Setup problems", NotificationManager.IMPORTANCE_DEFAULT).apply {
             description = "Tells you when the guard has been switched off or killed."
         })
+        nm.createNotificationChannel(NotificationChannel(CH_CLAUDE, "Claude answers", NotificationManager.IMPORTANCE_DEFAULT).apply {
+            description = "Answers to what you asked Claude with the voice assistant."
+        })
     }
 
     fun canPost(ctx: Context) =
@@ -152,6 +155,23 @@ object Notifier {
     }
 
     fun cancelAlert(ctx: Context) = NotificationManagerCompat.from(ctx).cancel(ID_ALERT)
+
+    const val CH_CLAUDE = "claude"
+
+    /** Claude's answer to a voice prompt: one notification per prompt, opens the Voice page. */
+    fun postClaude(ctx: Context, entryId: String, prompt: String, answer: String, failed: Boolean = false) {
+        if (!canPost(ctx)) return
+        val id = 5000 + (entryId.hashCode() and 0xFFFF)
+        val b = NotificationCompat.Builder(ctx, CH_CLAUDE)
+            .setSmallIcon(R.drawable.ic_stat_naf)
+            .setContentTitle(if (failed) "Claude: no answer" else "Claude: " + prompt.take(60))
+            .setContentText(answer)
+            .setStyle(NotificationCompat.BigTextStyle().bigText(answer).setSummaryText(prompt.take(80)))
+            .setAutoCancel(true)
+            .setCategory(NotificationCompat.CATEGORY_MESSAGE)
+            .setContentIntent(openApp(ctx, "voice", req = id))
+        runCatching { NotificationManagerCompat.from(ctx).notify(id, b.build()) }
+    }
 
     const val ID_WINDOW = 4
 

@@ -148,6 +148,7 @@ class MainActivity : ComponentActivity() {
                             "classes" -> ClassesScreen(data, now)
                             "ladder" -> LadderScreen(data, now)
                             "modules" -> ModulesScreen(data)
+                            "voice" -> VoiceScreen(data)
 
                             TAB_MORE -> MoreScreen(data) { tab = it }
                             else -> SetupScreen(data, resumes, section = tab)

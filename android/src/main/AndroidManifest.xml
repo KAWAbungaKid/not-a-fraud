@@ -3,6 +3,11 @@
     xmlns:tools="http://schemas.android.com/tools">
 
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- Voice assistant (STATE.md § 29): mic, headset mic routing, Claude API. -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <uses-permission android:name="android.permission.READ_CALENDAR" />
@@ -40,6 +45,13 @@
         <package android:name="com.maven.workout.dev" />
         <package android:name="com.maven.diet" />
         <package android:name="com.maven.diet.dev" />
+        <!-- Voice assistant: the phone's speech recognizer and text-to-speech engine. -->
+        <intent>
+            <action android:name="android.speech.RecognitionService" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.TTS_SERVICE" />
+        </intent>
     </queries>
 
     <application
@@ -77,6 +89,44 @@
                 <category android:name="android.intent.category.HEALTH_PERMISSIONS" />
             </intent-filter>
         </activity-alias>
+
+        <!-- Voice listener. ASSIST makes Not a Fraud choosable as the default digital assistant (Settings → Apps →
+             Default apps); VOICE_COMMAND is what a Bluetooth headset's assistant button sends; VOICE_SEARCH_HANDS_FREE
+             is a headset button long-press while locked. -->
+        <activity
+            android:name=".voice.ListenActivity"
+            android:exported="true"
+            android:excludeFromRecents="true"
+            android:launchMode="singleTask"
+            android:taskAffinity="com.maven.notafraud.listen"
+            android:showWhenLocked="true"
+            android:turnScreenOn="true"
+            android:label="Not a Fraud: listen"
+            android:theme="@style/Theme.NotAFraud.Listen">
+            <intent-filter>
+                <action android:name="android.intent.action.ASSIST" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.VOICE_COMMAND" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.speech.action.VOICE_SEARCH_HANDS_FREE" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </activity>
+
+        <service
+            android:name=".voice.VoiceTile"
+            android:exported="true"
+            android:icon="@drawable/ic_stat_naf"
+            android:label="Listen"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+        </service>
 
         <activity
             android:name=".guard.BlockActivity"

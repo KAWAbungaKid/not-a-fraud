@@ -24,6 +24,7 @@ import androidx.compose.material.icons.filled.Event
 import androidx.compose.material.icons.filled.Folder
 import androidx.compose.material.icons.filled.Insights
 import androidx.compose.material.icons.filled.Lock
+import androidx.compose.material.icons.filled.Mic
 import androidx.compose.material.icons.filled.Palette
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Restaurant
@@ -56,6 +57,7 @@ val PAGES = listOf(
     PageDef("stats", "Stats", Icons.Filled.Insights, false, "Scores from sleep, workouts, focus"),
     PageDef("skills", "Skills", Icons.Filled.AutoAwesome, false, "Skill constellations"),
     PageDef("classes", "Classes", Icons.Filled.School, false, "Semester dates and class times"),
+    PageDef("voice", "Voice assistant", Icons.Filled.Mic, true, "Glasses mic → to-do list or Claude; headsets; answers"),
     PageDef("modules", "Modules & feedback", Icons.Filled.Tune, true, "Switch parts of the app on and off; feedback mode"),
     PageDef("setup", "Setup checks", Icons.Filled.Checklist, true, "Permissions the app needs"),
     PageDef("blocking", "Blocking & credits", Icons.Filled.Shield, true, "Blocked apps and sites, rules, why wasn't I blocked"),

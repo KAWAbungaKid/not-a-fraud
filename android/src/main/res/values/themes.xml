@@ -5,4 +5,14 @@
         <item name="android:statusBarColor">#FF0D110D</item>
         <item name="android:navigationBarColor">#FF0D110D</item>
     </style>
+    <!-- Voice listener: a sheet over whatever is on screen (or the lock screen). -->
+    <style name="Theme.NotAFraud.Listen" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowIsTranslucent">true</item>
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:windowNoTitle">true</item>
+        <item name="android:backgroundDimEnabled">false</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:windowAnimationStyle">@android:style/Animation.Dialog</item>
+    </style>
 </resources>

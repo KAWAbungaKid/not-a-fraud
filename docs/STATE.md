@@ -696,3 +696,29 @@ on in a weak moment. Decisions: friction = a long typed phrase like the emergenc
   text toolbar and multi-character jumps ignored (no paste). PauseBanner on Now and the ladder page; link on the
   app block screen.
 - Immediate workaround that already existed: any running session drops the ladder to Normal.
+
+
+## 29. v0.16.0 (2026-12-01): voice assistant
+
+Maven bought WearIQ Bluetooth glasses (plain BT headset: speakers, mic, touch pad; no camera, display or SDK) and
+wants them as a mic for Not a Fraud: speech → (A) prompt to Claude or (B) task on the to-do list, more commands later.
+Output should prefer his Bose open earbuds when they're connected. Decisions: Claude answers stay in the app with a
+notification (no read-aloud by default); Not a Fraud replaces Gemini as the default assistant.
+- `core/voice/Voice.kt`: `VoiceCommand.parse` (filler stripped; "task / add / to do / remind me to …" or "… to my
+  to-do list" → `AddTask` with horizon from "by X" (WITHIN today..X), "on X / tomorrow / X" (ON_DAY), "someday"
+  (SOMEDAY), else ASAP; "claude / ask claude / cloud …" → `AskClaude` keeping the recognizer's casing; else `Unclear`),
+  `pickKind` for "task or Claude?", `confirmText`; `VoiceLog` (`AppData.voice`, last 100: addTask via `Actions.addTodo`,
+  ask / answered / failed / retrying / delete). Settings `voiceSpeak`, `voiceReadAnswers`, `voiceModel`
+  (claude-sonnet-5-5), `voiceMicName`, `voiceSpeakerName`, `voiceTaskMin`. Tests: `VoiceTest`.
+- Android `voice/`: `ListenActivity` (translucent sheet, shows over the lock screen; intent filters ASSIST,
+  VOICE_COMMAND, VOICE_SEARCH_HANDS_FREE), `AudioRoutes` (mic = communication device + MODE_IN_COMMUNICATION while
+  listening; speaker = `setPreferredDevice` on a MediaPlayer), `Recognizer` (on-device SpeechRecognizer, regular one as
+  fallback; headset failure retries on the phone mic), `Speaker` (TTS → wav → MediaPlayer, ducks music, beep on the call
+  stream), `ClaudeClient` + `ClaudeWorker` (Messages API, key in prefs "voice" not data.json, retries 429/5xx ×3,
+  notification channel "claude"), `VoiceTile`. Page `voice` (More → Voice assistant): setup, headset chips, test
+  sound, history with Retry.
+- **Unverified on the phone:** whether the S26 keeps glasses (mic) and Bose (sound) connected at once. Classic
+  Bluetooth normally has one active headset for calls and one for media; the Voice page shows what Android offers.
+  If only one can be active, fallback = Bose for both (they have mics) or glasses for both.
+- Later: more commands (an LLM picks the intent instead of keywords), local LLM on the PC (shared with the Quest
+  "Jarvis" plan), follow-up questions in the same Claude thread.

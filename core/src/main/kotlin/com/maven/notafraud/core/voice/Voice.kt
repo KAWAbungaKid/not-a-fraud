@@ -54,7 +54,7 @@ object VoiceCommand {
         "to do", "todo", "task", "add",
     )
     private val CLAUDE_WORDS = listOf(
-        "hey claude", "ask claude", "claude", "clod", "cloud", "question", "ask",
+        "hey claude", "ask claude", "claude", "clod", "cloud", "prompt", "question", "ask",
     )
     private val TASK_SUFFIXES = listOf(
         "to my to do list", "on my to do list", "to the to do list", "on the to do list", "to my list", "to the list",
@@ -112,7 +112,7 @@ object VoiceCommand {
     fun pickKind(raw: String): VoiceKind? {
         val w = norm(raw)
         return when {
-            listOf("claude", "clod", "cloud", "ask", "question").any { w == it || w.startsWith("$it ") || w.endsWith(" $it") } -> VoiceKind.CLAUDE
+            listOf("claude", "clod", "cloud", "ask", "question", "prompt").any { w == it || w.startsWith("$it ") || w.endsWith(" $it") } -> VoiceKind.CLAUDE
             listOf("task", "to do", "todo", "list", "add").any { w == it || w.contains(it) } -> VoiceKind.TASK
             else -> null
         }
@@ -190,6 +190,37 @@ object VoiceCommand {
         if (t.isBlank()) return VoiceIntent.Empty
         val title = t.replaceFirstChar { it.uppercase() }
         return VoiceIntent.AddTask(title, h, day, from ?: day, to ?: day)
+    }
+
+    /** Hands-free confirm: what the user said to "Send it?". */
+    enum class Answer { YES, NO, CANCEL }
+
+    fun answer(raw: String): Answer? {
+        val w = " " + norm(raw) + " "
+        fun has(vararg xs: String) = xs.any { w.contains(" $it ") }
+        return when {
+            has("cancel", "stop", "never mind", "nevermind", "forget it", "forget about it") -> Answer.CANCEL
+            has("no", "nope", "nah", "wrong", "redo", "again", "try again", "not right") -> Answer.NO
+            has("yes", "yeah", "yep", "yup", "ya", "sure", "send", "send it", "do it", "correct", "right", "ok", "okay", "confirm", "go", "affirmative") -> Answer.YES
+            else -> null
+        }
+    }
+
+    /** "Task: Finish lab memo, by Friday." / "Prompt: what's a Biot number?" — read back before sending. */
+    fun readBack(i: VoiceIntent, today: LocalDate): String = when (i) {
+        is VoiceIntent.AddTask -> "Task: " + confirmText(i, today).removePrefix("Added: ")
+        is VoiceIntent.AskClaude -> "Prompt: " + i.prompt.trimEnd('.', '?', '!') + "."
+        else -> ""
+    }
+
+    /** The command word alone ("task", "Claude") said with nothing after it. */
+    fun bareKind(raw: String): VoiceKind? {
+        val w = norm(raw)
+        return when (w) {
+            in TASK_WORDS -> VoiceKind.TASK
+            in CLAUDE_WORDS -> VoiceKind.CLAUDE
+            else -> null
+        }
     }
 
     /** "Added: finish thermo homework, by Friday." */

@@ -44,8 +44,12 @@ object Speaker {
         }
     }
 
-    /** Speaks [text]. Returns the name of the device it actually played on, or null if it couldn't speak. */
-    suspend fun say(ctx: Context, text: String, s: Settings): String? {
+    /**
+     * Speaks [text]. Returns the name of the device it actually played on, or null if it couldn't speak.
+     * [onCall]: play on the call link (the headset that's listening) instead of the speaker choice — used for the
+     * back-and-forth while the mic is open, so prompts come out where the user is talking.
+     */
+    suspend fun say(ctx: Context, text: String, s: Settings, onCall: Boolean = false): String? {
         warm(ctx)
         if (withTimeoutOrNull(4000) { ready.await() } != true) return null
         val engine = tts ?: return null
@@ -61,13 +65,13 @@ object Speaker {
         })
         if (engine.synthesizeToFile(text, Bundle(), file, id) != TextToSpeech.SUCCESS) return null
         if (withTimeoutOrNull(15_000) { done.await() } != true) { file.delete(); return null }
-        return try { play(ctx, file, AudioRoutes.pickSpeaker(ctx, s)) } finally { file.delete() }
+        return try { play(ctx, file, if (onCall) null else AudioRoutes.pickSpeaker(ctx, s), onCall) } finally { file.delete() }
     }
 
-    private suspend fun play(ctx: Context, file: File, dev: AudioDeviceInfo?): String? = withContext(Dispatchers.Main) {
+    private suspend fun play(ctx: Context, file: File, dev: AudioDeviceInfo?, onCall: Boolean): String? = withContext(Dispatchers.Main) {
         val am = ctx.getSystemService(AudioManager::class.java)
         val attrs = AudioAttributes.Builder()
-            .setUsage(AudioAttributes.USAGE_ASSISTANT)
+            .setUsage(if (onCall) AudioAttributes.USAGE_VOICE_COMMUNICATION else AudioAttributes.USAGE_ASSISTANT)
             .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
             .build()
         // Music ducks while it talks.

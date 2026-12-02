@@ -606,6 +606,8 @@ data class Settings(
     val guardSettingsPages: Boolean = true,
     /** Voice assistant (STATE.md § 29). Spoken "Added: ..." / "Sent to Claude" after a command. */
     val voiceSpeak: Boolean = true,
+    /** Hands-free: "Go ahead", "Task or prompt?", read it back and ask "Send it?" before anything is sent. */
+    val voiceConfirm: Boolean = true,
     /** Read Claude's answer aloud when it arrives (otherwise just the notification). */
     val voiceReadAnswers: Boolean = false,
     /** Claude API model id. */

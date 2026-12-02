@@ -77,10 +77,10 @@ fun VoiceScreen(data: AppData) {
             Panel(highlight = true) {
                 Text("Talk to Not a Fraud", style = MaterialTheme.typography.titleMedium)
                 Text(
-                    "Hold the glasses' touch pad (their assistant button), say \"task …\" or \"Claude …\".\n" +
+                    "Hold the glasses' touch pad (their assistant button). After \"Go ahead\", say \"task …\" or \"prompt …\" (or just talk and answer \"task or prompt?\").\n" +
                         "• \"Task finish the lab memo by Friday\" → to-do list (also \"tomorrow\", \"on Monday\", \"someday\")\n" +
                         "• \"Claude, what's a good fin efficiency for …\" → answer arrives as a notification\n" +
-                        "Anything else: it asks \"task or Claude?\".",
+                        "Before anything is sent it reads it back and asks \"Send it?\", so it works without looking at the phone.",
                     style = MaterialTheme.typography.bodySmall, color = Palette.textDim,
                 )
                 Button(onClick = { ListenActivity.open(ctx) }, modifier = Modifier.padding(top = 8.dp)) { Text("Listen now") }
@@ -121,6 +121,11 @@ fun VoiceScreen(data: AppData) {
                         Confirm.change("Claude model", s.voiceModel, modelField.trim()) { Graph.update { it.copy(settings = it.settings.copy(voiceModel = modelField.trim())) } }
                     }) { Text("Save") }
                 }
+                Toggle("Hands-free: read it back, ask \"Send it?\"", s.voiceConfirm) { v -> Graph.update { it.copy(settings = it.settings.copy(voiceConfirm = v)) } }
+                Text(
+                    "\"Go ahead\" → you talk → \"Task or prompt?\" (if you didn't say) → \"Task: …, by Friday. Send task?\" → yes / no (say it again) / cancel.",
+                    style = MaterialTheme.typography.bodySmall, color = Palette.textDim,
+                )
                 Toggle("Say \"Added …\" / \"Sent to Claude\"", s.voiceSpeak) { v -> Graph.update { it.copy(settings = it.settings.copy(voiceSpeak = v)) } }
                 Toggle("Read Claude's answers aloud too", s.voiceReadAnswers) { v -> Graph.update { it.copy(settings = it.settings.copy(voiceReadAnswers = v)) } }
             }

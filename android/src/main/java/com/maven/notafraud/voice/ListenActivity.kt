@@ -106,73 +106,156 @@ class ListenActivity : ComponentActivity() {
             result = "Install or enable Google speech services."
             return
         }
-        heard = ""; result = null; unclear = null
+        heard = ""; result = null; unclear = null; pending = null
         job?.cancel()
         job = lifecycleScope.launch {
             busy = true
             try {
-                val text = listen() ?: return@launch
-                handle(text)
+                conversation()
             } finally {
+                AudioRoutes.stopMic(this@ListenActivity)
+                headset = null
                 busy = false
             }
         }
     }
 
-    /** One round of listening. Null = nothing usable (the reason is already on screen). */
-    private suspend fun listen(): String? {
-        val s = Graph.data.settings
+    /** The headset that's listening (null = phone mic). Kept open for the whole back-and-forth. */
+    private var headset: android.media.AudioDeviceInfo? = null
+    /** Waiting for "Send it?": what would be sent. Buttons on screen do the same as the spoken answer. */
+    private var pending by mutableStateOf<VoiceIntent?>(null)
+
+    private val handsFree get() = Graph.data.settings.voiceConfirm
+
+    private suspend fun openMic() {
         phase = "Connecting mic…"
-        val dev = AudioRoutes.startMic(this, s)
-        mic = dev?.let(AudioRoutes::name) ?: "Phone mic"
-        Speaker.beep()
+        headset = AudioRoutes.startMic(this, Graph.data.settings)
+        mic = headset?.let(AudioRoutes::name) ?: "Phone mic"
+    }
+
+    /** A prompt during the back-and-forth: on the listening headset, so it's heard where you're talking. */
+    private suspend fun ask(text: String) {
+        phase = text
+        runCatching { Speaker.say(this, text, Graph.data.settings, onCall = headset != null) }
+        // Let the last word clear the mic before listening.
+        delay(250)
+    }
+
+    /** One round of listening. Null = nothing usable (the reason is already on screen). */
+    private suspend fun hear(): String? {
         phase = "Listening…"
         var r = Recognizer.listen(this) { heard = it }
-        AudioRoutes.stopMic(this)
         // The headset link failed: try once more on the phone's own mic.
-        if (r is Recognizer.Heard.Error && !r.quiet && dev != null) {
+        if (r is Recognizer.Heard.Error && !r.quiet && headset != null) {
+            AudioRoutes.stopMic(this)
+            headset = null
             mic = "Phone mic (headset failed: ${Recognizer.errorText(r.code)})"
-            phase = "Listening…"
             Speaker.beep()
             r = Recognizer.listen(this) { heard = it }
         }
         return when (r) {
             is Recognizer.Heard.Text -> { heard = r.text; r.text }
-            is Recognizer.Heard.Error -> {
-                phase = Recognizer.errorText(r.code)
-                if (r.quiet) say("Didn't catch that.")
-                null
-            }
+            is Recognizer.Heard.Error -> { phase = Recognizer.errorText(r.code); null }
         }
     }
 
-    private suspend fun handle(text: String) {
-        when (val i = VoiceCommand.parse(text, Graph.today())) {
-            is VoiceIntent.AddTask -> addTask(text, i)
-            is VoiceIntent.AskClaude -> askClaude(text, i.prompt)
-            is VoiceIntent.Unclear -> {
-                unclear = text
-                phase = "Task or Claude?"
-                say("Task, or Claude?")
-                val answer = listen()
-                val kind = answer?.let(VoiceCommand::pickKind)
-                if (kind != null) route(text, kind)
-                else { heard = text; phase = "Task or Claude? Tap one." }
+    /** Asks [question] up to twice until [parse] gets something. */
+    private suspend fun <T : Any> askUntil(question: String, again: String, parse: (String) -> T?): T? {
+        ask(question)
+        hear()?.let(parse)?.let { return it }
+        ask(again)
+        return hear()?.let(parse)
+    }
+
+    /**
+     * Hands-free:  "Go ahead." → (you talk) → "Task or prompt?" if you didn't say → "Task: …, by Friday. Send task?"
+     * → yes sends, no asks for it again, cancel drops it. With hands-free off: beep, then straight through.
+     */
+    private suspend fun conversation() {
+        openMic()
+        if (handsFree) ask("Go ahead.") else Speaker.beep()
+        val first = hear() ?: return endQuietly()
+        val today = Graph.today()
+
+        var kind: VoiceKind
+        var intent: VoiceIntent = VoiceCommand.parse(first, today)
+        when (intent) {
+            is VoiceIntent.AddTask -> kind = VoiceKind.TASK
+            is VoiceIntent.AskClaude -> kind = VoiceKind.CLAUDE
+            is VoiceIntent.Unclear, VoiceIntent.Empty -> {
+                val bare = VoiceCommand.bareKind(first)
+                unclear = if (bare == null) first else null
+                kind = bare ?: askUntil("Task or prompt?", "Say task, or prompt.", VoiceCommand::pickKind)
+                    ?: run { phase = "Task or prompt? Tap one."; return }
+                unclear = null
+                // Only the command word was said: now the content.
+                val content = if (bare != null) {
+                    ask("Go ahead.")
+                    hear() ?: return endQuietly()
+                } else first
+                intent = build(kind, content, today) ?: run { phase = "Nothing to send"; return }
             }
-            VoiceIntent.Empty -> { phase = "Didn't catch a command"; say("Didn't catch that.") }
         }
+
+        if (handsFree) {
+            var tries = 0
+            while (true) {
+                pending = intent
+                val word = if (kind == VoiceKind.TASK) "task" else "prompt"
+                val answer = askUntil(VoiceCommand.readBack(intent, today) + " Send $word?", "Send $word? Yes or no.", VoiceCommand::answer)
+                when (answer) {
+                    VoiceCommand.Answer.YES -> break
+                    VoiceCommand.Answer.CANCEL, null -> {
+                        if (answer == VoiceCommand.Answer.CANCEL) { pending = null; phase = "Cancelled"; ask("Cancelled."); closeSoon() }
+                        else phase = "Send it? Tap one."
+                        return
+                    }
+                    VoiceCommand.Answer.NO -> {
+                        if (++tries >= 3) { pending = null; phase = "Cancelled"; ask("Okay, cancelled."); closeSoon(); return }
+                        ask("Okay, say the $word again.")
+                        val again = hear() ?: return endQuietly()
+                        intent = build(kind, again, today) ?: continue
+                    }
+                }
+            }
+        }
+        pending = null
+        AudioRoutes.stopMic(this)
+        headset = null
+        send(intent)
+    }
+
+    /** [content] as a task or a prompt, whatever command words it does or doesn't start with. */
+    private fun build(kind: VoiceKind, content: String, today: java.time.LocalDate): VoiceIntent? = when (kind) {
+        VoiceKind.TASK -> (VoiceCommand.parse(content, today) as? VoiceIntent.AddTask) ?: (VoiceCommand.task(content, today) as? VoiceIntent.AddTask)
+        VoiceKind.CLAUDE -> (VoiceCommand.parse(content, today) as? VoiceIntent.AskClaude) ?: content.trim().ifBlank { null }?.let { VoiceIntent.AskClaude(it) }
+    }
+
+    private suspend fun endQuietly() {
+        if (phase == Recognizer.errorText(android.speech.SpeechRecognizer.ERROR_NO_MATCH)) ask("Didn't catch that.")
+    }
+
+    private suspend fun send(i: VoiceIntent) {
+        val heardText = heard
+        when (i) {
+            is VoiceIntent.AddTask -> addTask(heardText, i)
+            is VoiceIntent.AskClaude -> askClaude(heardText, i.prompt)
+            else -> {}
+        }
+    }
+
+    /** A tap on To-do / Claude (after "Task or prompt?") or Send / Redo / Cancel. */
+    private fun tap(fn: suspend () -> Unit) {
+        job?.cancel()
+        AudioRoutes.stopMic(this)
+        headset = null
+        job = lifecycleScope.launch { busy = true; try { fn() } finally { busy = false } }
     }
 
     private suspend fun route(text: String, kind: VoiceKind) {
         unclear = null
         heard = text
-        when (kind) {
-            VoiceKind.TASK -> when (val t = VoiceCommand.task(text, Graph.today())) {
-                is VoiceIntent.AddTask -> addTask(text, t)
-                else -> phase = "Nothing to add"
-            }
-            VoiceKind.CLAUDE -> askClaude(text, text)
-        }
+        build(kind, text, Graph.today())?.let { send(it) } ?: run { phase = "Nothing to send" }
     }
 
     private suspend fun addTask(heardText: String, i: VoiceIntent.AddTask) {
@@ -183,7 +266,7 @@ class ListenActivity : ComponentActivity() {
         val msg = VoiceCommand.confirmText(i, Graph.today())
         phase = "Added to your to-do list"
         result = msg
-        say(msg)
+        say(if (handsFree) "Added." else msg)
         closeSoon()
     }
 
@@ -207,8 +290,10 @@ class ListenActivity : ComponentActivity() {
         closeSoon()
     }
 
+    /** The final word ("Added.", "Sent to Claude."): mic is closed, so this goes to the earbuds when they're on. */
     private suspend fun say(text: String) {
-        if (Graph.data.settings.voiceSpeak) runCatching { Speaker.say(this, text, Graph.data.settings) }
+        val s = Graph.data.settings
+        if (s.voiceSpeak || s.voiceConfirm) runCatching { Speaker.say(this, text, s) }
     }
 
     private suspend fun closeSoon() {
@@ -230,9 +315,18 @@ class ListenActivity : ComponentActivity() {
                     if (heard.isNotBlank()) Text("\"$heard\"", style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(top = 8.dp))
                     result?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = Palette.text, modifier = Modifier.padding(top = 8.dp)) }
                     val u = unclear
-                    if (u != null && !busy) Row(Modifier.padding(top = 10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Button(onClick = { lifecycleScope.launch { route(u, VoiceKind.TASK) } }) { Text("To-do") }
-                        Button(onClick = { lifecycleScope.launch { route(u, VoiceKind.CLAUDE) } }) { Text("Claude") }
+                    if (u != null) Row(Modifier.padding(top = 10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Button(onClick = { tap { route(u, VoiceKind.TASK) } }) { Text("To-do") }
+                        Button(onClick = { tap { route(u, VoiceKind.CLAUDE) } }) { Text("Claude") }
+                    }
+                    val p = pending
+                    if (p != null) {
+                        Text(VoiceCommand.readBack(p, Graph.today()), style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(top = 8.dp))
+                        Row(Modifier.padding(top = 10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Button(onClick = { pending = null; tap { send(p) } }) { Text("Send") }
+                            OutlinedButton(onClick = { pending = null; start() }) { Text("Redo") }
+                            TextButton(onClick = { pending = null; tap { phase = "Cancelled"; closeSoon() } }) { Text("Cancel") }
+                        }
                     }
                     Row(Modifier.padding(top = 10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                         if (!busy) OutlinedButton(onClick = { start() }) { Text("Again") }
@@ -245,7 +339,7 @@ class ListenActivity : ComponentActivity() {
                         TextButton(onClick = { finish() }) { Text("Close") }
                     }
                     Text(
-                        "Say \"task …\" (add \"by Friday\", \"tomorrow\", \"someday\") or \"Claude …\".",
+                        "Say \"task …\" (add \"by Friday\", \"tomorrow\", \"someday\") or \"prompt …\" / \"Claude …\".",
                         style = MaterialTheme.typography.bodySmall, color = Palette.textDim, modifier = Modifier.padding(top = 6.dp),
                     )
                 }

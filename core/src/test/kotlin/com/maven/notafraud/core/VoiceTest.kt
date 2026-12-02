@@ -103,4 +103,19 @@ class VoiceTest {
         repeat(120) { big = VoiceLog.ask(big, "q", "q$it", it.toLong()).first }
         assertEquals(VoiceLog.KEEP, big.voice.size)
     }
+
+    @Test fun handsFree() {
+        assertEquals(VoiceCommand.Answer.YES, VoiceCommand.answer("Yes."))
+        assertEquals(VoiceCommand.Answer.YES, VoiceCommand.answer("yeah send it"))
+        assertEquals(VoiceCommand.Answer.NO, VoiceCommand.answer("No, that's wrong"))
+        assertEquals(VoiceCommand.Answer.CANCEL, VoiceCommand.answer("never mind"))
+        assertNull(VoiceCommand.answer("banana"))
+        assertNull(VoiceCommand.answer("now"))
+        assertEquals("Task: Finish lab memo, by Friday.", VoiceCommand.readBack(task("task finish lab memo by friday"), today))
+        val p = VoiceCommand.parse("prompt what's a Biot number?", today)
+        assertEquals("Prompt: what's a Biot number.", VoiceCommand.readBack(p, today))
+        assertEquals(VoiceKind.CLAUDE, VoiceCommand.pickKind("prompt"))
+        assertEquals(VoiceKind.TASK, VoiceCommand.bareKind("Task."))
+        assertEquals(VoiceKind.CLAUDE, VoiceCommand.bareKind("prompt"))
+    }
 }

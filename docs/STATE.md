@@ -722,3 +722,12 @@ notification (no read-aloud by default); Not a Fraud replaces Gemini as the defa
   If only one can be active, fallback = Bose for both (they have mics) or glasses for both.
 - Later: more commands (an LLM picks the intent instead of keywords), local LLM on the PC (shared with the Quest
   "Jarvis" plan), follow-up questions in the same Claude thread.
+
+### v0.16.1 (2026-12-02): hands-free confirm
+Maven wants to use it without the phone: "Go ahead" when the mic is ready, "task or prompt?", read back what was
+chosen and what was said, then "Send task/prompt?" in case of mishearing. `Settings.voiceConfirm` (default on);
+`VoiceCommand.answer` (YES / NO / CANCEL), `readBack`, `bareKind` ("task" alone → "Go ahead" for the content);
+"prompt" = Claude. `ListenActivity.conversation()` keeps the headset mic open for the whole exchange and speaks prompts
+with `Speaker.say(onCall = true)` (USAGE_VOICE_COMMUNICATION → the listening headset); each question asked twice at
+most; NO → "say it again" (3 tries); the final "Added." / "Sent to Claude." plays on the speaker choice after the mic
+closes. Screen: Send / Redo / Cancel while waiting.

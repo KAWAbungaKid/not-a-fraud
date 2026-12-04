@@ -214,6 +214,13 @@ object VoiceCommand {
             val body = dropSep(cut(rest, hit.second))
             return VoiceIntent.SendText(hit.first, original(raw, body).ifBlank { null }, reply)
         }
+        // 1b. A name the recognizer spelled its own way ("Devin" for Devon): the first one or two words, by sound.
+        for (k in minOf(2, words.size) downTo 1) {
+            val said = words.take(k).joinToString(" ")
+            val name = Names.best(names, said) ?: continue
+            val body = dropSep(words.drop(k).joinToString(" "))
+            return VoiceIntent.SendText(name, original(raw, body).ifBlank { null }, reply)
+        }
         // 2. A separator within the first few words: "text John Smith saying …".
         for (i in 1..minOf(3, words.size - 1)) {
             val tail = words.drop(i).joinToString(" ")

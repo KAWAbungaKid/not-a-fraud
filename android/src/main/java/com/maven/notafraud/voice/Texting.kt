@@ -58,17 +58,8 @@ object Texting {
     /** Names the parser can match: people with messages waiting, then contacts. */
     fun names(ctx: Context): List<String> = (Senders.current(ctx).map { it.name } + contacts(ctx).map { it.name }).distinct()
 
-    private fun score(name: String, said: String): Int {
-        val n = VoiceCommand.norm(name)
-        val s = VoiceCommand.norm(said)
-        return when {
-            n == s -> 4
-            n.substringBefore(' ') == s -> 3
-            n.startsWith("$s ") || n.startsWith(s) -> 2
-            n.contains(s) -> 1
-            else -> 0
-        }
-    }
+    /** Exact, by sound ("Devin" → Devon) or close spelling: see [com.maven.notafraud.core.voice.Names]. */
+    private fun score(name: String, said: String): Int = com.maven.notafraud.core.voice.Names.score(name, said)
 
     private fun replyAction(n: Notification): Notification.Action? {
         val acts = n.actions ?: return null
@@ -84,12 +75,12 @@ object Texting {
         val senders = Senders.current(ctx)
         fun notif(): Target? {
             val s = if (said == null) senders.firstOrNull { replyAction(it.sbn.notification) != null }
-            else senders.filter { score(it.name, said) > 0 && replyAction(it.sbn.notification) != null }.maxByOrNull { score(it.name, said) }
+            else senders.filter { score(it.name, said) >= 50 && replyAction(it.sbn.notification) != null }.maxByOrNull { score(it.name, said) }
             s ?: return null
             return Target(s.name, Senders.short(s.pkg, ctx), action = replyAction(s.sbn.notification))
         }
         if (reply || said == null) return notif()
-        val c = contacts(ctx).filter { score(it.name, said) > 0 }.maxByOrNull { score(it.name, said) }
+        val c = contacts(ctx).filter { score(it.name, said) >= 50 }.maxByOrNull { score(it.name, said) }
         val n = notif()
         return when {
             c != null && (n == null || score(c.name, said) >= score(n.name, said)) -> Target(c.name, "SMS", number = c.number)

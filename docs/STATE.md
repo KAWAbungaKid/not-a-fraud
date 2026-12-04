@@ -766,3 +766,10 @@ notification's name, one per person, kept in step with the notification bar (cle
 - Not possible: a live widget on the Samsung lock screen from a third-party app, so this rides on the wallpaper.
   Texting works from the lock screen (whoever holds the phone/glasses could send one) — revisit if that matters.
 - Publishing note: SEND_SMS / READ_CONTACTS are Play-restricted permissions; fine sideloaded.
+
+### v0.17.1 (2026-12-03): names by sound
+Maven: "Devon" comes out of the recognizer as "Devin" and the contact wasn't found. `core/voice/Names.kt`: Soundex +
+edit distance per word (same → 100; same Soundex and ≤ max(2, len/3) edits → 80; one edit for 4+ letters → 65);
+`score` 0–100 (first name alone −5, last name alone −25, multi-word = each word in place). `VoiceCommand.text` tries
+the first 2 / 1 words against names by sound after exact matches; `Texting.resolve` keeps contacts/senders scoring
+≥ 50 and takes the best.

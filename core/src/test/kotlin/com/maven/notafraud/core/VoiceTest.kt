@@ -217,4 +217,18 @@ class VoiceTest {
         assertEquals(VoiceKind.TEXT, VoiceCommand.pickKind("a text"))
         assertEquals(VoiceKind.TEXT, VoiceCommand.bareKind("send a text"))
     }
+
+    @Test fun namesBySound() {
+        val names = listOf("Devon Smith", "Sarah Lee", "John Carter", "Dixon", "Mom")
+        assertEquals("Devon Smith", com.maven.notafraud.core.voice.Names.best(names, "devin"))
+        assertEquals("Sarah Lee", com.maven.notafraud.core.voice.Names.best(names, "sara"))
+        assertEquals("John Carter", com.maven.notafraud.core.voice.Names.best(names, "jon"))
+        assertEquals("Devon Smith", com.maven.notafraud.core.voice.Names.best(names, "devin smith"))
+        assertNull(com.maven.notafraud.core.voice.Names.best(names, "kevin"))
+        assertEquals("D150", com.maven.notafraud.core.voice.Names.soundex("Devin"))
+        val t = txt("text Devin I'm running late", names)
+        assertEquals("Devon Smith", t.to)
+        assertEquals("I'm running late", t.body)
+        assertEquals("Devon Smith", txt("tell devin that the lab moved", names).to)
+    }
 }

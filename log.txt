@@ -1,0 +1,113 @@
+Starting a Gradle Daemon (subsequent builds will be faster)
+Calculating task graph as no cached configuration is available for tasks: :android:assembleDebug :android:testDebugUnitTest
+> Task :android:preBuild UP-TO-DATE
+> Task :android:preDebugBuild UP-TO-DATE
+> Task :core:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :feedback:preBuild UP-TO-DATE
+> Task :android:mergeDebugNativeDebugMetadata NO-SOURCE
+> Task :core:processResources NO-SOURCE
+> Task :feedback:preDebugBuild UP-TO-DATE
+> Task :feedback:processDebugNavigationResources FROM-CACHE
+> Task :android:generateDebugResources FROM-CACHE
+> Task :android:packageDebugResources FROM-CACHE
+> Task :feedback:generateDebugResources FROM-CACHE
+> Task :android:generateDebugBuildConfig
+> Task :feedback:packageDebugResources FROM-CACHE
+> Task :feedback:javaPreCompileDebug FROM-CACHE
+> Task :android:javaPreCompileDebug FROM-CACHE
+> Task :android:generateDebugAssets UP-TO-DATE
+> Task :feedback:generateDebugAssets UP-TO-DATE
+> Task :feedback:mergeDebugAssets
+> Task :android:processDebugNavigationResources FROM-CACHE
+> Task :android:mergeDebugAssets
+> Task :feedback:parseDebugLocalResources FROM-CACHE
+> Task :android:compressDebugAssets FROM-CACHE
+> Task :android:generateDebugGlobalSynthetics FROM-CACHE
+> Task :feedback:generateDebugRFile FROM-CACHE
+> Task :android:parseDebugLocalResources FROM-CACHE
+> Task :android:generateDebugRFile FROM-CACHE
+> Task :android:desugarDebugFileDependencies FROM-CACHE
+> Task :feedback:compileDebugKotlin FROM-CACHE
+> Task :feedback:compileDebugJavaWithJavac NO-SOURCE
+> Task :feedback:writeDebugAarMetadata
+> Task :android:checkDebugDuplicateClasses
+> Task :feedback:processDebugJavaRes
+> Task :feedback:bundleLibRuntimeToDirDebug
+> Task :feedback:bundleLibCompileToJarDebug
+> Task :android:mapDebugSourceSetPaths
+> Task :android:compileDebugNavigationResources FROM-CACHE
+> Task :android:checkDebugAarMetadata
+> Task :android:createDebugCompatibleScreenManifests
+> Task :android:extractDeepLinksDebug FROM-CACHE
+> Task :feedback:extractDeepLinksDebug FROM-CACHE
+> Task :feedback:processDebugManifest FROM-CACHE
+> Task :android:mergeDebugResources FROM-CACHE
+> Task :feedback:mapDebugSourceSetPaths
+> Task :feedback:compileDebugLibraryResources FROM-CACHE
+> Task :android:mergeDebugJniLibFolders
+> Task :feedback:mergeDebugJniLibFolders
+> Task :feedback:mergeDebugNativeLibs NO-SOURCE
+> Task :feedback:copyDebugJniLibsProjectOnly
+> Task :android:validateSigningDebug
+> Task :android:writeDebugAppMetadata
+> Task :android:writeDebugSigningConfigVersions
+> Task :android:preDebugUnitTestBuild UP-TO-DATE
+> Task :android:javaPreCompileDebugUnitTest FROM-CACHE
+> Task :feedback:bundleLibRuntimeToJarDebug
+> Task :android:mergeExtDexDebug FROM-CACHE
+> Task :android:processDebugMainManifest
+> Task :android:processDebugManifest
+> Task :android:processDebugManifestForPackage
+> Task :android:processDebugResources
+
+> Task :core:compileKotlin
+w: file:///home/runner/work/not-a-fraud/not-a-fraud/core/src/main/kotlin/com/maven/notafraud/core/guard/UnlockCheckIn.kt:57:152 Unnecessary safe call on a non-null receiver of type 'DietStatus'.
+w: file:///home/runner/work/not-a-fraud/not-a-fraud/core/src/main/kotlin/com/maven/notafraud/core/guard/UnlockCheckIn.kt:69:135 Unnecessary safe call on a non-null receiver of type 'DietStatus'.
+w: file:///home/runner/work/not-a-fraud/not-a-fraud/core/src/main/kotlin/com/maven/notafraud/core/plan/DayPlanner.kt:252:76 Unnecessary safe call on a non-null receiver of type 'WorkoutStatus'.
+w: file:///home/runner/work/not-a-fraud/not-a-fraud/core/src/main/kotlin/com/maven/notafraud/core/plan/DayPlanner.kt:303:96 Condition is always 'true'.
+w: file:///home/runner/work/not-a-fraud/not-a-fraud/core/src/main/kotlin/com/maven/notafraud/core/plan/Planning.kt:59:54 Unnecessary non-null assertion (!!) on a non-null receiver of type 'DayPlan'.
+
+> Task :core:compileJava NO-SOURCE
+> Task :core:classes UP-TO-DATE
+> Task :core:jar
+> Task :android:mergeDebugNativeLibs
+
+> Task :android:stripDebugDebugSymbols
+Unable to strip the following libraries, packaging them as they are: libandroidx.graphics.path.so. Run with --info option to learn more.
+
+> Task :android:mergeLibDexDebug
+
+> Task :android:compileDebugKotlin
+w: file:///home/runner/work/not-a-fraud/not-a-fraud/android/src/main/java/com/maven/notafraud/guard/GuardService.kt:238:104 'var isChecked: Boolean' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/not-a-fraud/not-a-fraud/android/src/main/java/com/maven/notafraud/sense/Sensors.kt:269:24 'fun unsafeCheckOpNoThrow(p0: String, p1: Int, p2: String): Int' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/not-a-fraud/not-a-fraud/android/src/main/java/com/maven/notafraud/ui/PlanScreen.kt:284:42 Unnecessary non-null assertion (!!) on a non-null receiver of type 'DayReview.BlockMark'.
+w: file:///home/runner/work/not-a-fraud/not-a-fraud/android/src/main/java/com/maven/notafraud/ui/PlanScreen.kt:295:87 Unnecessary non-null assertion (!!) on a non-null receiver of type 'DayReview.BlockMark'.
+w: file:///home/runner/work/not-a-fraud/not-a-fraud/android/src/main/java/com/maven/notafraud/ui/PlanScreen.kt:311:43 Unnecessary non-null assertion (!!) on a non-null receiver of type 'DayReview.BlockMark'.
+
+> Task :android:processDebugJavaRes
+> Task :android:mergeDebugJavaResource
+> Task :android:compileDebugJavaWithJavac
+> Task :android:bundleDebugClassesToRuntimeJar
+> Task :android:bundleDebugClassesToCompileJar
+> Task :android:compileDebugUnitTestKotlin NO-SOURCE
+> Task :android:processDebugUnitTestJavaRes NO-SOURCE
+> Task :android:compileDebugUnitTestJavaWithJavac NO-SOURCE
+> Task :android:testDebugUnitTest NO-SOURCE
+> Task :android:dexBuilderDebug
+> Task :android:mergeProjectDexDebug
+> Task :android:packageDebug
+> Task :android:assembleDebug
+> Task :android:createDebugApkListingFileRedirect
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1796362382759.json
+
+[Incubating] Problems report is available at: file:///home/runner/work/not-a-fraud/not-a-fraud/build/reports/problems/problems-report.html
+
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.
+
+You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+
+For more on this, please refer to https://docs.gradle.org/9.8.2/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
+
+BUILD SUCCESSFUL in 1m 6s
+62 actionable tasks: 38 executed, 24 from cache
+Configuration cache entry stored.

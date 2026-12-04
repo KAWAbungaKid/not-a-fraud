@@ -1,0 +1,66 @@
+Starting a Gradle Daemon (subsequent builds will be faster)
+Calculating task graph as no cached configuration is available for tasks: :desktop:test :desktop:packageDistributionForCurrentOS
+> Task :core:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :desktop:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :desktop:generateComposeResClass SKIPPED
+> Task :desktop:convertXmlValueResourcesForMain NO-SOURCE
+> Task :core:processResources NO-SOURCE
+> Task :desktop:convertXmlValueResourcesForTest NO-SOURCE
+> Task :desktop:copyNonXmlValueResourcesForMain NO-SOURCE
+> Task :desktop:copyNonXmlValueResourcesForTest NO-SOURCE
+> Task :desktop:prepareComposeResourcesTaskForMain NO-SOURCE
+> Task :desktop:generateResourceAccessorsForMain SKIPPED
+> Task :desktop:generateActualResourceCollectorsForMain SKIPPED
+> Task :desktop:prepareComposeResourcesTaskForTest NO-SOURCE
+> Task :desktop:generateResourceAccessorsForTest SKIPPED
+> Task :desktop:assembleMainResources
+> Task :desktop:assembleTestResources
+> Task :desktop:processTestResources
+> Task :desktop:processResources
+> Task :desktop:prepareAppResources NO-SOURCE
+
+> Task :downloadWix
+Download https://github.com/wixtoolset/wix3/releases/download/wix3112rtm/wix311-binaries.zip
+
+> Task :unzipWix
+> Task :desktop:unpackDefaultComposeDesktopJvmApplicationResources
+> Task :desktop:checkRuntime FROM-CACHE
+> Task :desktop:createRuntimeImage
+> Task :core:compileKotlin
+w: file:///D:/a/not-a-fraud/not-a-fraud/core/src/main/kotlin/com/maven/notafraud/core/guard/UnlockCheckIn.kt:57:152 Unnecessary safe call on a non-null receiver of type 'DietStatus'.
+w: file:///D:/a/not-a-fraud/not-a-fraud/core/src/main/kotlin/com/maven/notafraud/core/guard/UnlockCheckIn.kt:69:135 Unnecessary safe call on a non-null receiver of type 'DietStatus'.
+w: file:///D:/a/not-a-fraud/not-a-fraud/core/src/main/kotlin/com/maven/notafraud/core/plan/DayPlanner.kt:252:76 Unnecessary safe call on a non-null receiver of type 'WorkoutStatus'.
+w: file:///D:/a/not-a-fraud/not-a-fraud/core/src/main/kotlin/com/maven/notafraud/core/plan/DayPlanner.kt:303:96 Condition is always 'true'.
+w: file:///D:/a/not-a-fraud/not-a-fraud/core/src/main/kotlin/com/maven/notafraud/core/plan/Planning.kt:59:54 Unnecessary non-null assertion (!!) on a non-null receiver of type 'DayPlan'.
+
+> Task :core:compileJava NO-SOURCE
+> Task :core:classes UP-TO-DATE
+> Task :core:jar
+
+> Task :desktop:compileKotlin
+w: file:///D:/a/not-a-fraud/not-a-fraud/desktop/src/main/kotlin/com/maven/notafraud/desktop/Main.kt:160:9 'fun TabRow(selectedTabIndex: Int, modifier: Modifier = ..., containerColor: Color = ..., contentColor: Color = ..., indicator: ComposableFunction1<List<TabPosition>, Unit> = ..., divider: ComposableFunction0<Unit> = ..., tabs: ComposableFunction0<Unit>): Unit' is deprecated. Replaced with PrimaryTabRow and SecondaryTabRow.
+
+> Task :desktop:compileJava NO-SOURCE
+> Task :desktop:classes
+> Task :desktop:jar
+> Task :desktop:compileTestKotlin NO-SOURCE
+> Task :desktop:compileTestJava NO-SOURCE
+> Task :desktop:testClasses
+> Task :desktop:test NO-SOURCE
+> Task :desktop:packageMsi
+The distribution is written to D:\a\not-a-fraud\not-a-fraud\desktop\build\compose\binaries\main\msi\NotAFraud-1.0.25.msi
+
+> Task :desktop:packageDistributionForCurrentOS
+gradle/actions: Writing build results to D:\a\_temp\.gradle-actions\build-results\__run-1796362381630.json
+
+[Incubating] Problems report is available at: file:///D:/a/not-a-fraud/not-a-fraud/build/reports/problems/problems-report.html
+
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.
+
+You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+
+For more on this, please refer to https://docs.gradle.org/9.8.2/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
+
+BUILD SUCCESSFUL in 1m 48s
+14 actionable tasks: 13 executed, 1 from cache
+Configuration cache entry stored.

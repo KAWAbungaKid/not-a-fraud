@@ -15,7 +15,7 @@ import java.time.LocalTime
  * Claude. Pure parsing and bookkeeping live here; recording, speech recognition and the Claude call are Android.
  */
 @Serializable
-enum class VoiceKind { TASK, CLAUDE }
+enum class VoiceKind { TASK, CLAUDE, TEXT }
 
 @Serializable
 enum class VoiceStatus { DONE, WAITING, FAILED }
@@ -52,6 +52,11 @@ sealed interface VoiceIntent {
         val estMin: Int? = null,
     ) : VoiceIntent
     data class AskClaude(val prompt: String) : VoiceIntent
+    /**
+     * A text to a person. [to] null = ask who ("reply" with no name = whoever messaged last, [reply] true);
+     * [body] null = ask what it should say.
+     */
+    data class SendText(val to: String?, val body: String?, val reply: Boolean = false) : VoiceIntent
     /** No command word: ask "task or prompt?" with [text] kept. */
     data class Unclear(val text: String) : VoiceIntent
     data object Empty : VoiceIntent
@@ -96,6 +101,20 @@ object VoiceCommand {
         "ask", "look up", "look it up", "tell me", "explain", "define", "help me understand",
     )
 
+    /** Longest first. Whatever follows is "<who> <what>"; "reply" cues mean the last person who wrote. */
+    private val TEXT_CUES = listOf(
+        "send a text message to", "send a text to", "send a text", "send text to", "send a message to", "send a message",
+        "send message to", "text message", "write a text to", "shoot a text to", "text", "texts",
+        "message", "tell", "let", "reply back to", "reply to", "reply back", "reply", "respond to", "respond", "write back to", "write back",
+    )
+    private val REPLY_CUES = setOf("reply back", "reply", "respond", "write back")
+
+    /** Between the person and the message: "text mom saying I'm late". */
+    private val TEXT_SEPARATORS = listOf(
+        "and tell him", "and tell her", "and tell them", "and let him know", "and let her know", "and let them know",
+        "that says", "saying that", "saying", "and say", "to say", "know that", "know", "that",
+    )
+
     /** Kept in the prompt ("explain how fins work" stays whole). */
     private val CLAUDE_KEEP = setOf("tell me", "explain", "define", "help me understand")
 
@@ -133,7 +152,7 @@ object VoiceCommand {
         }
     }
 
-    fun parse(raw: String, today: LocalDate, clock: LocalTime? = null): VoiceIntent {
+    fun parse(raw: String, today: LocalDate, clock: LocalTime? = null, names: List<String> = emptyList()): VoiceIntent {
         val w = stripFiller(norm(raw))
         if (w.isBlank() || bareKind(w) != null) return VoiceIntent.Empty
 
@@ -148,6 +167,9 @@ object VoiceCommand {
         }
         CLAUDE_SOUNDALIKES.firstOrNull { w.startsWith("$it ") }?.let { c ->
             return VoiceIntent.AskClaude(original(raw, cut(w, c)))
+        }
+        TEXT_CUES.firstOrNull { startsWith(w, it) }?.let { c ->
+            text(raw, cut(w, c), c, names)?.let { return it }
         }
         TASK_CUES.firstOrNull { startsWith(w, it) }?.let { t ->
             return task(cut(w, t), today, clock)
@@ -164,6 +186,48 @@ object VoiceCommand {
         if (QUESTION_STARTS.any { startsWith(w, it) }) return VoiceIntent.AskClaude(raw.trim())
         return VoiceIntent.Unclear(raw.trim())
     }
+
+    /**
+     * "mom i'm running late" → (Mom, "I'm running late"). The person is found by a separator word ("saying", "that"),
+     * else the longest known name ([names]: contacts and people with messages waiting) the words start with, else
+     * the first word. "let" only counts as "let <someone> know". Null = not a text after all ("tell me" is Claude's).
+     */
+    private fun text(raw: String, rest0: String, cue: String, names: List<String>): VoiceIntent? {
+        var rest = rest0
+        val reply = cue.startsWith("reply") || cue.startsWith("respond") || cue.startsWith("write back")
+        if (cue == "let" && !Regex("""\bknow\b""").containsMatchIn(rest)) return null
+        if (cue == "tell" && (startsWith(rest, "me") || rest.isBlank())) return null
+        if (cue == "message" && rest.isBlank()) return VoiceIntent.SendText(null, null)
+        for (p in listOf("to ", "a text to ", "a message to ")) if (rest.startsWith(p)) rest = rest.removePrefix(p)
+        if (rest.isBlank()) return VoiceIntent.SendText(null, null, reply)
+        if (cue in REPLY_CUES && !names.any { n -> startsWith(rest, norm(n)) }) {
+            // "reply I'll be there in 5" — no name: whoever wrote last.
+            var body = rest
+            for (sep in TEXT_SEPARATORS) if (startsWith(body, sep)) { body = cut(body, sep); break }
+            return VoiceIntent.SendText(null, original(raw, body).ifBlank { null }, reply = true)
+        }
+        val words = rest.split(' ')
+        fun dropSep(b: String): String { for (sep in TEXT_SEPARATORS) if (startsWith(b, sep)) return cut(b, sep); return b }
+        // 1. A known name (contacts, people with messages waiting).
+        val hit = names.map { it to norm(it) }.filter { (_, n) -> n.isNotBlank() && startsWith(rest, n) }.maxByOrNull { it.second.length }
+        if (hit != null) {
+            val body = dropSep(cut(rest, hit.second))
+            return VoiceIntent.SendText(hit.first, original(raw, body).ifBlank { null }, reply)
+        }
+        // 2. A separator within the first few words: "text John Smith saying …".
+        for (i in 1..minOf(3, words.size - 1)) {
+            val tail = words.drop(i).joinToString(" ")
+            val sep = TEXT_SEPARATORS.firstOrNull { startsWith(tail, it) } ?: continue
+            val who = words.take(i).joinToString(" ")
+            return VoiceIntent.SendText(pretty(who, names), original(raw, cut(tail, sep)).ifBlank { null }, reply)
+        }
+        // 3. First word is the person.
+        val body = words.drop(1).joinToString(" ")
+        return VoiceIntent.SendText(pretty(words[0], names), original(raw, body).ifBlank { null }, reply)
+    }
+
+    private fun pretty(who: String, names: List<String>): String =
+        names.firstOrNull { norm(it) == who } ?: who.split(' ').joinToString(" ") { it.replaceFirstChar { c -> c.uppercase() } }
 
     /**
      * The prompt for Claude keeps the recognizer's own capitals and punctuation: take the original text from the
@@ -185,6 +249,7 @@ object VoiceCommand {
         fun has(vararg xs: String) = xs.any { w.contains(" $it ") }
         return when {
             has("claude", "clod", "cloud", "ask", "question", "prompt", "prompts") -> VoiceKind.CLAUDE
+            has("text", "message", "reply") -> VoiceKind.TEXT
             has("task", "tasks", "to do", "todo", "list", "add") -> VoiceKind.TASK
             else -> null
         }
@@ -196,6 +261,7 @@ object VoiceCommand {
         return when {
             w.isBlank() -> null
             w in CLAUDE_CUES || w in CLAUDE_SOUNDALIKES -> VoiceKind.CLAUDE
+            w in TEXT_CUES && w != "let" && w != "tell" -> VoiceKind.TEXT
             w in TASK_CUES -> VoiceKind.TASK
             else -> null
         }
@@ -373,6 +439,7 @@ object VoiceCommand {
     fun readBack(i: VoiceIntent, today: LocalDate): String = when (i) {
         is VoiceIntent.AddTask -> "Task: " + confirmText(i, today).removePrefix("Added: ")
         is VoiceIntent.AskClaude -> "Prompt: " + i.prompt.trimEnd('.', '?', '!') + "."
+        is VoiceIntent.SendText -> (if (i.reply) "Reply to " else "Text to ") + (i.to ?: "the last person who wrote") + ": " + (i.body ?: "").trimEnd('.') + "."
         else -> ""
     }
 
@@ -432,6 +499,14 @@ object VoiceLog {
         val e = VoiceEntry(at = now, heard = heard, kind = VoiceKind.CLAUDE, text = prompt, status = VoiceStatus.WAITING)
         return add(d, e) to e.id
     }
+
+    /** A text that went out (or didn't): [result] e.g. "Sent by SMS" / "Replied on Snapchat". */
+    fun texted(d: AppData, heard: String, to: String, body: String, result: String, ok: Boolean, now: Long): AppData =
+        add(d, VoiceEntry(
+            at = now, heard = heard, kind = VoiceKind.TEXT, text = "To $to: $body",
+            status = if (ok) VoiceStatus.DONE else VoiceStatus.FAILED,
+            answer = if (ok) result else null, error = if (ok) null else result, answeredAt = now,
+        ))
 
     fun answered(d: AppData, id: String, answer: String, now: Long) = edit(d, id) { it.copy(status = VoiceStatus.DONE, answer = answer, error = null, answeredAt = now) }
 

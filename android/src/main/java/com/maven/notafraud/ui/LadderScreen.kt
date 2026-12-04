@@ -111,6 +111,13 @@ fun LadderScreen(data: AppData, now: Long) {
                     }
                     Switch(l.lockWallpaper, { v -> Confirm.switch("Lock screen wallpaper", v) { set(l.copy(lockWallpaper = v), "Lock screen wallpaper") } })
                 }
+                if (l.lockWallpaper) Row(verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Text("Who's waiting on you")
+                        Text("Top right of that wallpaper: everyone with a message in your notification bar (texts, Snapchat…), once each. Clear or open their notification and they drop off. Needs notification access.", color = Palette.textDim, style = MaterialTheme.typography.bodySmall)
+                    }
+                    Switch(l.lockSenders, { v -> Confirm.switch("Who's waiting on you", v) { set(l.copy(lockSenders = v), "Who's waiting on you") } })
+                }
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
                         Text("Check-in on unlock")

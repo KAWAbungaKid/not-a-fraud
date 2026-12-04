@@ -741,3 +741,28 @@ minutes"), part of day ("tonight", "this afternoon"), time ("at 3:30 pm", "at 3"
 "in 20 minutes" needs the clock) and day words anywhere in the sentence. New `Task.atTime`: the planner puts the whole
 task at that instant as a fixed TASK block (HARD), counted in `allotted` so it isn't placed twice; `defer` and
 `setHorizon` clear it. `parse(raw, today, clock)`.
+
+
+## 30. v0.17.0 (2026-12-03): voice texts, "waiting on you" on the lock screen
+
+Maven: an option to send texts; and a lock-screen list (top right) of people who've messaged (text or Snap), from the
+notification's name, one per person, kept in step with the notification bar (cleared → gone).
+- Core: `VoiceKind.TEXT`, `VoiceIntent.SendText(to?, body?, reply)`; `VoiceCommand` TEXT_CUES (text / send a text
+  to / message / tell / let … know / reply [to] / respond / write back) checked after Claude's cues ("tell me",
+  "message Claude" stay prompts) and before tasks; person = longest known name (`parse(…, names)`: contacts + current
+  senders), else a separator ("saying", "that", "know", "and tell her"…) within 3 words, else the first word;
+  "reply …" with no known name = whoever wrote last. `VoiceLog.texted`. Tests in `VoiceTest.texts`.
+- Android: `voice/Texting.kt` (contacts with READ_CONTACTS, one number per person, mobile first; `resolve`: reply /
+  no name → newest sender notification with a reply action; else the best contact by SMS, falling back to the
+  notification (Snapchat friends); `send` = RemoteInput into the notification's reply action, or
+  `SmsManager.sendMultipartTextMessage`). ListenActivity asks "Who to?" / "What should it say?" when missing,
+  reads back with the channel ("Snap reply to Bob: …"), NO = say the message again.
+- `sense/Senders.kt`: messaging notifications (category MESSAGE, MessagingStyle, or a known messaging package with
+  no/social category; no summaries/ongoing), name = MessagingStyle sender (group: conversation title) else title,
+  "(3 messages)" tails cut, app-name titles skipped; newest first, distinct by name. Recomputed from
+  `activeNotifications` on every post/remove in `MirrorService`; stored as "Name · App" lines in prefs "senders";
+  `LockWallpaper.redraw` repaints with the last args when the list changes. `LadderSettings.lockSenders` (default on,
+  only with `lockWallpaper`). Drawn top right ("WAITING ON YOU", 6 names, "+N more").
+- Not possible: a live widget on the Samsung lock screen from a third-party app, so this rides on the wallpaper.
+  Texting works from the lock screen (whoever holds the phone/glasses could send one) — revisit if that matters.
+- Publishing note: SEND_SMS / READ_CONTACTS are Play-restricted permissions; fine sideloaded.

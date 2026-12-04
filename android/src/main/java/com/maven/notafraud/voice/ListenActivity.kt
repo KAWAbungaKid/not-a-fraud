@@ -176,33 +176,62 @@ class ListenActivity : ComponentActivity() {
         if (handsFree) ask("Go ahead.") else Speaker.beep()
         val first = hear() ?: return endQuietly()
         val today = Graph.today()
+        val names = withContext(Dispatchers.IO) { Texting.names(this@ListenActivity) }
 
         var kind: VoiceKind
-        var intent: VoiceIntent = VoiceCommand.parse(first, today, clock())
+        var intent: VoiceIntent = VoiceCommand.parse(first, today, clock(), names)
         when (intent) {
             is VoiceIntent.AddTask -> kind = VoiceKind.TASK
             is VoiceIntent.AskClaude -> kind = VoiceKind.CLAUDE
+            is VoiceIntent.SendText -> kind = VoiceKind.TEXT
             is VoiceIntent.Unclear, VoiceIntent.Empty -> {
                 val bare = VoiceCommand.bareKind(first)
                 unclear = if (bare == null) first else null
-                kind = bare ?: askUntil("Task or prompt?", "Say task, or prompt.", VoiceCommand::pickKind)
+                kind = bare ?: askUntil("Task or prompt?", "Say task, prompt, or text.", VoiceCommand::pickKind)
                     ?: run { phase = "Task or prompt? Tap one."; return }
                 unclear = null
-                // Only the command word was said: now the content.
-                val content = if (bare != null) {
-                    ask("Go ahead.")
-                    hear() ?: return endQuietly()
-                } else first
-                intent = build(kind, content, today) ?: run { phase = "Nothing to send"; return }
+                intent = if (kind == VoiceKind.TEXT) {
+                    if (bare != null) VoiceIntent.SendText(null, null) else build(kind, first, today, names) ?: return
+                } else {
+                    // Only the command word was said: now the content.
+                    val content = if (bare != null) {
+                        ask("Go ahead.")
+                        hear() ?: return endQuietly()
+                    } else first
+                    build(kind, content, today, names) ?: run { phase = "Nothing to send"; return }
+                }
             }
+        }
+
+        // Texts: who and what, then how it goes out (SMS or a reply into their notification).
+        if (intent is VoiceIntent.SendText) {
+            var t: VoiceIntent.SendText = intent
+            if (t.to == null && !t.reply) {
+                val who = askUntil("Who to?", "Who should I text?") { it.trim().ifBlank { null } } ?: return endQuietly()
+                t = t.copy(to = VoiceCommand.parse("text $who", today, clock(), names).let { (it as? VoiceIntent.SendText)?.to } ?: who)
+            }
+            val target = withContext(Dispatchers.IO) { Texting.resolve(this@ListenActivity, t.to, t.reply) }
+            if (target == null) {
+                val why = if (t.to == null) "Nobody's message to reply to" else "Couldn't find ${t.to}" + if (!Texting.canContacts(this)) " (contacts permission is off)" else ""
+                phase = why; result = "Contacts and SMS permissions: More → Voice assistant."
+                ask("$why.")
+                return
+            }
+            pendingTarget = target
+            if (t.body == null) {
+                val body = askUntil("What should it say?", "What's the message?") { it.trim().ifBlank { null } } ?: return endQuietly()
+                t = t.copy(body = body)
+            }
+            intent = t
         }
 
         if (handsFree) {
             var tries = 0
             while (true) {
                 pending = intent
-                val word = if (kind == VoiceKind.TASK) "task" else "prompt"
-                val answer = askUntil(VoiceCommand.readBack(intent, today) + " Send $word?", "Send $word? Yes or no.", VoiceCommand::answer)
+                val word = when (kind) { VoiceKind.TASK -> "task"; VoiceKind.CLAUDE -> "prompt"; VoiceKind.TEXT -> "text" }
+                val back = readBack(intent, today)
+                val answer = askUntil("$back Send $word?", "Send $word? Yes or no.", VoiceCommand::answer)
                 when (answer) {
                     VoiceCommand.Answer.YES -> break
                     VoiceCommand.Answer.CANCEL, null -> {
@@ -212,9 +241,9 @@ class ListenActivity : ComponentActivity() {
                     }
                     VoiceCommand.Answer.NO -> {
                         if (++tries >= 3) { pending = null; phase = "Cancelled"; ask("Okay, cancelled."); closeSoon(); return }
-                        ask("Okay, say the $word again.")
+                        ask(if (kind == VoiceKind.TEXT) "Okay, say the message again." else "Okay, say the $word again.")
                         val again = hear() ?: return endQuietly()
-                        intent = build(kind, again, today) ?: continue
+                        intent = if (intent is VoiceIntent.SendText) intent.copy(body = again) else build(kind, again, today, names) ?: continue
                     }
                 }
             }
@@ -225,10 +254,20 @@ class ListenActivity : ComponentActivity() {
         send(intent)
     }
 
-    /** [content] as a task or a prompt, whatever command words it does or doesn't start with. */
-    private fun build(kind: VoiceKind, content: String, today: java.time.LocalDate): VoiceIntent? = when (kind) {
+    /** Who a text goes to and how (set once the person is found). */
+    private var pendingTarget: Texting.Target? = null
+
+    private fun readBack(i: VoiceIntent, today: java.time.LocalDate): String {
+        val t = pendingTarget
+        return if (i is VoiceIntent.SendText && t != null) Texting.readBack(t, i.body.orEmpty()) else VoiceCommand.readBack(i, today)
+    }
+
+    /** [content] as a task, a prompt or a text, whatever command words it does or doesn't start with. */
+    private fun build(kind: VoiceKind, content: String, today: java.time.LocalDate, names: List<String> = emptyList()): VoiceIntent? = when (kind) {
         VoiceKind.TASK -> (VoiceCommand.parse(content, today, clock()) as? VoiceIntent.AddTask) ?: (VoiceCommand.task(content, today, clock()) as? VoiceIntent.AddTask)
         VoiceKind.CLAUDE -> (VoiceCommand.parse(content, today, clock()) as? VoiceIntent.AskClaude) ?: content.trim().ifBlank { null }?.let { VoiceIntent.AskClaude(it) }
+        VoiceKind.TEXT -> (VoiceCommand.parse(content, today, clock(), names) as? VoiceIntent.SendText)
+            ?: (VoiceCommand.parse("text $content", today, clock(), names) as? VoiceIntent.SendText)
     }
 
     private fun clock(): java.time.LocalTime = java.time.LocalTime.now(Graph.zone)
@@ -242,7 +281,29 @@ class ListenActivity : ComponentActivity() {
         when (i) {
             is VoiceIntent.AddTask -> addTask(heardText, i)
             is VoiceIntent.AskClaude -> askClaude(heardText, i.prompt)
+            is VoiceIntent.SendText -> sendText(heardText, i)
             else -> {}
+        }
+    }
+
+    private suspend fun sendText(heardText: String, i: VoiceIntent.SendText) {
+        val ctx: Context = this
+        val target = pendingTarget ?: withContext(Dispatchers.IO) { Texting.resolve(ctx, i.to, i.reply) }
+        val body = i.body
+        if (target == null || body.isNullOrBlank()) { phase = "Nothing to send"; return }
+        val err = withContext(Dispatchers.IO) { Texting.send(ctx, target, body) }
+        val how = if (target.action != null) "Replied on ${target.via}" else "Sent by SMS"
+        Graph.update { VoiceLog.texted(it, heardText, target.name, body, err ?: how, err == null, Graph.now()) }
+        pendingTarget = null
+        if (err == null) {
+            phase = "$how to ${target.name}"
+            result = body
+            say("Sent.")
+            closeSoon()
+        } else {
+            phase = "Couldn't send"
+            result = err
+            say("Couldn't send it.")
         }
     }
 
@@ -323,7 +384,7 @@ class ListenActivity : ComponentActivity() {
                     }
                     val p = pending
                     if (p != null) {
-                        Text(VoiceCommand.readBack(p, Graph.today()), style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(top = 8.dp))
+                        Text(readBack(p, Graph.today()), style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(top = 8.dp))
                         Row(Modifier.padding(top = 10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             Button(onClick = { pending = null; tap { send(p) } }) { Text("Send") }
                             OutlinedButton(onClick = { pending = null; start() }) { Text("Redo") }

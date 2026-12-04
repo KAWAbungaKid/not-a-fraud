@@ -368,6 +368,8 @@ data class LadderSettings(
     val unlockToNowFrom: Int = 2,
     /** Put the ladder and the next thing to do on the lock screen wallpaper. */
     val lockWallpaper: Boolean = false,
+    /** On that wallpaper, top right: people with a message waiting in the notification bar. */
+    val lockSenders: Boolean = true,
 )
 
 /** A school term: class blocks run between [start] and [end], except [offDates] (breaks). */

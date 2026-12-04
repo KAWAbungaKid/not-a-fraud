@@ -187,4 +187,34 @@ class VoiceTest {
         assertEquals(1, blocks.size)
         assertEquals(t.atTime, blocks.single().start)
     }
+
+    private fun txt(s: String, names: List<String> = listOf("Mom", "John Smith", "Bob")) =
+        assertIs<VoiceIntent.SendText>(VoiceCommand.parse(s, today, clock, names))
+
+    @Test fun texts() {
+        val a = txt("Text mom I'm running late")
+        assertEquals("Mom", a.to); assertEquals("I'm running late", a.body)
+        val b = txt("send a text to John Smith saying I'll be there at 5")
+        assertEquals("John Smith", b.to); assertEquals("I'll be there at 5", b.body)
+        val c = txt("let Bob know the lab is cancelled")
+        assertEquals("Bob", c.to); assertEquals("the lab is cancelled", c.body)
+        val d = txt("tell mom that I love her")
+        assertEquals("Mom", d.to); assertEquals("I love her", d.body)
+        val e = txt("text Sarah saying hey")  // not a known name: separator
+        assertEquals("Sarah", e.to); assertEquals("hey", e.body)
+        val f = txt("text Sarah hey what's up")  // unknown name, no separator: first word
+        assertEquals("Sarah", f.to); assertEquals("hey what's up", f.body)
+        val g = txt("reply on my way")
+        assertNull(g.to); assertEquals(true, g.reply); assertEquals("on my way", g.body)
+        val h = txt("reply to Bob sounds good")
+        assertEquals("Bob", h.to); assertEquals(true, h.reply); assertEquals("sounds good", h.body)
+        assertEquals(VoiceIntent.Empty, VoiceCommand.parse("send a text", today))
+        val j = txt("text mom")
+        assertEquals("Mom", j.to); assertNull(j.body)
+        assertIs<VoiceIntent.AskClaude>(VoiceCommand.parse("tell me a joke", today))
+        assertIs<VoiceIntent.AskClaude>(VoiceCommand.parse("message Claude what's the weather", today))
+        assertEquals("Text to Mom: I'm running late.", VoiceCommand.readBack(a, today))
+        assertEquals(VoiceKind.TEXT, VoiceCommand.pickKind("a text"))
+        assertEquals(VoiceKind.TEXT, VoiceCommand.bareKind("send a text"))
+    }
 }

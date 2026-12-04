@@ -15,6 +15,7 @@ class MirrorService : NotificationListenerService() {
     override fun onListenerConnected() {
         Graph.init(this)
         instance = this
+        runCatching { Senders.changed(this) }
     }
 
     override fun onListenerDisconnected() {
@@ -25,6 +26,7 @@ class MirrorService : NotificationListenerService() {
     override fun onNotificationPosted(sbn: StatusBarNotification?) {
         sbn ?: return
         Graph.init(this)
+        runCatching { Senders.changed(this) }
         val d = Graph.data
         if (sbn.packageName !in d.rules.blocked) return
         val n = sbn.notification ?: return
@@ -38,6 +40,7 @@ class MirrorService : NotificationListenerService() {
 
     override fun onNotificationRemoved(sbn: StatusBarNotification?, rankingMap: RankingMap?, reason: Int) {
         sbn ?: return
+        runCatching { Senders.changed(this) }
         if (reason != REASON_CLICK) return
         Graph.init(this)
         val pkg = sbn.packageName

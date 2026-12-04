@@ -64,6 +64,9 @@ fun VoiceScreen(data: AppData) {
         runCatching { ctx.getSystemService(RoleManager::class.java).isRoleHeld(RoleManager.ROLE_ASSISTANT) }.getOrDefault(false)
     }
     val micPerm = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { refresh++ }
+    val textPerms = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { refresh++ }
+    val contactsOk = remember(refresh) { ctx.checkSelfPermission(Manifest.permission.READ_CONTACTS) == PackageManager.PERMISSION_GRANTED }
+    val smsOk = remember(refresh) { ctx.checkSelfPermission(Manifest.permission.SEND_SMS) == PackageManager.PERMISSION_GRANTED }
     var keySaved by remember { mutableStateOf(VoicePrefs.apiKey(ctx)) }
     var keyField by remember { mutableStateOf("") }
     var modelField by remember(s.voiceModel) { mutableStateOf(s.voiceModel) }
@@ -80,6 +83,7 @@ fun VoiceScreen(data: AppData) {
                     "Hold the glasses' touch pad (their assistant button). After \"Go ahead\", say \"task …\" or \"prompt …\" (or just talk and answer \"task or prompt?\").\n" +
                         "• To-do: \"send a task to…\", \"remind me to…\", \"I need to…\", \"don't forget to…\" — with a day (\"tomorrow\", \"by Friday\"), a time (\"at 3:30\" puts it in the plan right then, \"by 5 pm\", \"in 20 minutes\") and a length (\"for 45 minutes\")\n" +
                         "• Claude: \"ask Claude…\", \"send a prompt…\", \"quick question…\", or any question (\"what's…\", \"how do…\") → answer as a notification\n" +
+                        "• Text: \"text Mom I'm running late\", \"tell Bob that…\", \"let Sarah know…\" (SMS to a contact), \"reply on my way\" / \"reply to Bob…\" (answers their message in whatever app it came from, Snapchat included)\n" +
                         "Before anything is sent it reads it back and asks \"Send it?\", so it works without looking at the phone.",
                     style = MaterialTheme.typography.bodySmall, color = Palette.textDim,
                 )
@@ -91,6 +95,8 @@ fun VoiceScreen(data: AppData) {
         item {
             Panel {
                 StatusRow("Microphone", micOk) { micPerm.launch(Manifest.permission.RECORD_AUDIO) }
+                StatusRow("Contacts (for texting)", contactsOk) { textPerms.launch(arrayOf(Manifest.permission.READ_CONTACTS, Manifest.permission.SEND_SMS)) }
+                StatusRow("Send SMS", smsOk) { textPerms.launch(arrayOf(Manifest.permission.READ_CONTACTS, Manifest.permission.SEND_SMS)) }
                 StatusRow("Default assistant", isAssistant, fix = "Choose") {
                     ctx.startActivity(Intent(Settings.ACTION_MANAGE_DEFAULT_APPS_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
                 }
@@ -181,7 +187,7 @@ fun VoiceScreen(data: AppData) {
             Panel {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
-                        (if (e.kind == VoiceKind.TASK) "To-do" else "Claude") + " · " + Time.clockAmPm(e.at, zone) + " " + Time.dateOf(e.at, zone),
+                        (when (e.kind) { VoiceKind.TASK -> "To-do"; VoiceKind.CLAUDE -> "Claude"; VoiceKind.TEXT -> "Text" }) + " · " + Time.clockAmPm(e.at, zone) + " " + Time.dateOf(e.at, zone),
                         style = MaterialTheme.typography.labelSmall, color = Palette.textDim, modifier = Modifier.weight(1f),
                     )
                     TextButton(onClick = { Graph.update { VoiceLog.delete(it, e.id) } }) { Text("Delete") }
@@ -197,6 +203,7 @@ fun VoiceScreen(data: AppData) {
                         )
                     }
                     e.status == VoiceStatus.WAITING -> Text("Waiting for Claude…", color = Palette.amber, style = MaterialTheme.typography.bodySmall)
+                    e.status == VoiceStatus.FAILED && e.kind == VoiceKind.TEXT -> Text(e.error ?: "Failed", color = Palette.red, style = MaterialTheme.typography.bodySmall)
                     e.status == VoiceStatus.FAILED -> {
                         Text(e.error ?: "Failed", color = Palette.red, style = MaterialTheme.typography.bodySmall)
                         TextButton(onClick = { Graph.update { VoiceLog.retrying(it, e.id) }; ClaudeWorker.enqueue(ctx, e.id) }) { Text("Retry") }

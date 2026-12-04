@@ -1,0 +1,212 @@
+== kvm
+crw-rw-rw- 1 root kvm 10, 232 Dec  4 05:34 /dev/kvm
+yes: standard output: Broken pipe
+Loading package information...                                                  Loading local repository...                                                     [                                       ] 3% Loading local repository...        [                                       ] 3% Fetch remote repository...         [=                                      ] 3% Fetch remote repository...         [=                                      ] 4% Fetch remote repository...         [=                                      ] 5% Fetch remote repository...         [==                                     ] 5% Fetch remote repository...         [==                                     ] 6% Fetch remote repository...         [==                                     ] 7% Fetch remote repository...         [==                                     ] 7% Computing updates...               [===                                    ] 8% Computing updates...               [===                                    ] 10% Computing updates...              [===                                    ] 10% Installing Android Emulator       [===                                    ] 10% Downloading emulator-linux_x64-169[====                                   ] 10% Downloading emulator-linux_x64-169[====                                   ] 11% Downloading emulator-linux_x64-169[====                                   ] 12% Downloading emulator-linux_x64-169[=====                                  ] 13% Downloading emulator-linux_x64-169[=====                                  ] 14% Downloading emulator-linux_x64-169[=====                                  ] 15% Downloading emulator-linux_x64-169[======                                 ] 15% Downloading emulator-linux_x64-169[======                                 ] 16% Downloading emulator-linux_x64-169[======                                 ] 17% Downloading emulator-linux_x64-169[=======                                ] 18% Downloading emulator-linux_x64-169[=======                                ] 19% Downloading emulator-linux_x64-169[=======                                ] 20% Downloading emulator-linux_x64-169[========                               ] 20% Downloading emulator-linux_x64-169[========                               ] 21% Downloading emulator-linux_x64-169[========                               ] 21% Unzipping...                      [========                               ] 21% Unzipping... emulator/            [========                               ] 21% Unzipping... emulator/resources/  [========                               ] 21% Unzipping... emulator/qsn         [========                               ] 21% Unzipping... emulator/emulator    [========                               ] 21% Unzipping... emulator/netsimd     [========                               ] 22% Unzipping... emulator/netsimd     [========                               ] 22% Unzipping... emulator/bin64/      [========                               ] 22% Unzipping... emulator/qemu/       [========                               ] 22% Unzipping... emulator/NOTICE.txt  [========                               ] 22% Unzipping... emulator/crashpad_han[========                               ] 22% Unzipping... emulator/source.prope[========                               ] 22% Unzipping... emulator/nimble_bridg[========                               ] 22% Unzipping... emulator/LICENSE     [========                               ] 22% Unzipping... emulator/lib/        [========                               ] 22% Unzipping... emulator/qemu-img    [========                               ] 22% Unzipping... emulator/include/    [========                               ] 22% Unzipping... emulator/NOTICE.csv  [========                               ] 22% Unzipping... emulator/lib64/      [========                               ] 22% Unzipping... emulator/emulator-che[========                               ] 22% Unzipping... emulator/crashreport [========                               ] 22% Unzipping... emulator/mksdcard    [========                               ] 22% Unzipping... emulator/resources/To[========                               ] 22% Unzipping... emulator/resources/de[========                               ] 22% Unzipping... emulator/resources/To[========                               ] 22% Unzipping... emulator/resources/de[========                               ] 22% Unzipping... emulator/resources/To[========                               ] 22% Unzipping... emulator/resources/ma[========                               ] 22% Unzipping... emulator/resources/de[========                               ] 22% Unzipping... emulator/resources/sk[========                               ] 22% Unzipping... emulator/resources/de[========                               ] 22% Unzipping... emulator/resources/ma[========                               ] 22% Unzipping... emulator/resources/po[========                               ] 22% Unzipping... emulator/resources/ma[=========                              ] 23% Unzipping... emulator/resources/ma[=========                              ] 23% Unzipping... emulator/resources/sk[=========                              ] 23% Unzipping... emulator/resources/ma[=========                              ] 23% Unzipping... emulator/bin64/e2fsck[=========                              ] 23% Unzipping... emulator/bin64/fsck.e[=========                              ] 23% Unzipping... emulator/bin64/tune2f[=========                              ] 23% Unzipping... emulator/bin64/resize[=========                              ] 23% Unzipping... emulator/bin64/mkfs.e[=========                              ] 23% Unzipping... emulator/qemu/linux-x[=========                              ] 24% Unzipping... emulator/qemu/linux-x[=========                              ] 25% Unzipping... emulator/qemu/linux-x[==========                             ] 25% Unzipping... emulator/qemu/linux-x[==========                             ] 26% Unzipping... emulator/qemu/linux-x[==========                             ] 26% Unzipping... emulator/lib/emulator[==========                             ] 26% Unzipping... emulator/lib/rtc_serv[==========                             ] 26% Unzipping... emulator/lib/advanced[==========                             ] 26% Unzipping... emulator/lib/cmake/  [==========                             ] 26% Unzipping... emulator/lib/emulator[==========                             ] 26% Unzipping... emulator/lib/control_[==========                             ] 26% Unzipping... emulator/lib/emulated[==========                             ] 26% Unzipping... emulator/lib/rtc_serv[==========                             ] 26% Unzipping... emulator/lib/emu-orig[==========                             ] 26% Unzipping... emulator/lib/hardware[==========                             ] 26% Unzipping... emulator/lib/pkgconfi[==========                             ] 26% Unzipping... emulator/lib/pc-bios/[==========                             ] 26% Unzipping... emulator/lib/snapshot[==========                             ] 26% Unzipping... emulator/lib/adb_serv[==========                             ] 26% Unzipping... emulator/lib/hostapd.[==========                             ] 26% Unzipping... emulator/lib/grpc_end[==========                             ] 26% Unzipping... emulator/lib/ca-bundl[==========                             ] 26% Unzipping... emulator/lib/ui_contr[==========                             ] 26% Unzipping... emulator/lib/snapshot[==========                             ] 26% Unzipping... emulator/lib/ice_conf[==========                             ] 26% Unzipping... emulator/lib/libflatb[==========                             ] 26% Unzipping... emulator/lib/emulator[==========                             ] 26% Unzipping... emulator/lib/waterfal[==========                             ] 26% Unzipping... emulator/lib/emulated[==========                             ] 26% Unzipping... emulator/lib/cmake/fl[==========                             ] 26% Unzipping... emulator/lib/pkgconfi[==========                             ] 26% Unzipping... emulator/lib/pc-bios/[==========                             ] 26% Unzipping... emulator/include/flat[==========                             ] 26% Unzipping... emulator/lib64/libgli[==========                             ] 26% Unzipping... emulator/lib64/libpro[==========                             ] 26% Unzipping... emulator/lib64/qt/   [==========                             ] 26% Unzipping... emulator/lib64/liband[==========                             ] 26% Unzipping... emulator/lib64/libgfx[==========                             ] 26% Unzipping... emulator/lib64/gles_l[==========                             ] 26% Unzipping... emulator/lib64/liband[==========                             ] 26% Unzipping... emulator/lib64/vulkan[==========                             ] 26% Unzipping... emulator/lib64/gles_s[==========                             ] 26% Unzipping... emulator/lib64/libemu[==========                             ] 26% Unzipping... emulator/lib64/libpro[==========                             ] 26% Unzipping... emulator/lib64/liband[==========                             ] 26% Unzipping... emulator/lib64/libtcm[==========                             ] 26% Unzipping... emulator/lib64/libima[==========                             ] 26% Unzipping... emulator/lib64/libc++[==========                             ] 26% Unzipping... emulator/lib64/liband[==========                             ] 26% Unzipping... emulator/lib64/libabs[==========                             ] 26% Unzipping... emulator/lib64/gles_a[==========                             ] 26% Unzipping... emulator/lib64/libsha[==========                             ] 26% Unzipping... emulator/lib64/libc++[==========                             ] 26% Unzipping... emulator/lib64/qt/res[==========                             ] 26% Unzipping... emulator/lib64/qt/lib[==========                             ] 26% Unzipping... emulator/lib64/qt/tra[==========                             ] 26% Unzipping... emulator/lib64/qt/plu[==========                             ] 26% Unzipping... emulator/lib64/qt/res[==========                             ] 27% Unzipping... emulator/lib64/qt/res[==========                             ] 27% Unzipping... emulator/lib64/qt/lib[===========                            ] 28% Unzipping... emulator/lib64/qt/lib[===========                            ] 29% Unzipping... emulator/lib64/qt/lib[===========                            ] 30% Unzipping... emulator/lib64/qt/lib[============                           ] 30% Unzipping... emulator/lib64/qt/lib[============                           ] 30% Unzipping... emulator/lib64/qt/tra[============                           ] 30% Unzipping... emulator/lib64/qt/plu[============                           ] 30% Unzipping... emulator/lib64/gles_l[============                           ] 31% Unzipping... emulator/lib64/gles_l[============                           ] 31% Unzipping... emulator/lib64/vulkan[============                           ] 32% Unzipping... emulator/lib64/vulkan[============                           ] 32% Unzipping... emulator/lib64/gles_s[============                           ] 32% Unzipping... emulator/lib64/gles_a[=============                          ] 33% Unzipping... emulator/lib64/gles_a[=====================                  ] 55% Unzipping... emulator/lib64/gles_a[=====================                  ] 55% Installing Google APIs Intel x86_6[=====================                  ] 55% Downloading x86_64-34_r14.zip... e[======================                 ] 55% Downloading x86_64-34_r14.zip... e[======================                 ] 56% Downloading x86_64-34_r14.zip... e[======================                 ] 57% Downloading x86_64-34_r14.zip... e[=======================                ] 58% Downloading x86_64-34_r14.zip... e[=======================                ] 59% Downloading x86_64-34_r14.zip... e[=======================                ] 60% Downloading x86_64-34_r14.zip... e[========================               ] 60% Downloading x86_64-34_r14.zip... e[========================               ] 61% Downloading x86_64-34_r14.zip... e[========================               ] 62% Downloading x86_64-34_r14.zip... e[=========================              ] 63% Downloading x86_64-34_r14.zip... e[=========================              ] 64% Downloading x86_64-34_r14.zip... e[=========================              ] 65% Downloading x86_64-34_r14.zip... e[==========================             ] 65% Downloading x86_64-34_r14.zip... e[==========================             ] 66% Downloading x86_64-34_r14.zip... e[==========================             ] 66% Unzipping... emulator/lib64/gles_a[==========================             ] 66% Unzipping... x86_64/NOTICE.txt    [==========================             ] 66% Unzipping... x86_64/VerifiedBootPa[==========================             ] 66% Unzipping... x86_64/advancedFeatur[==========================             ] 66% Unzipping... x86_64/build.prop    [==========================             ] 66% Unzipping... x86_64/encryptionkey.[==========================             ] 66% Unzipping... x86_64/kernel-ranchu [==========================             ] 66% Unzipping... x86_64/ramdisk.img   [==========================             ] 66% Unzipping... x86_64/source.propert[==========================             ] 66% Unzipping... x86_64/system.img    [==========================             ] 67% Unzipping... x86_64/system.img    [===========================            ] 68% Unzipping... x86_64/system.img    [===========================            ] 69% Unzipping... x86_64/system.img    [===========================            ] 70% Unzipping... x86_64/system.img    [============================           ] 70% Unzipping... x86_64/system.img    [============================           ] 71% Unzipping... x86_64/system.img    [============================           ] 72% Unzipping... x86_64/system.img    [=============================          ] 73% Unzipping... x86_64/system.img    [=============================          ] 74% Unzipping... x86_64/system.img    [=============================          ] 75% Unzipping... x86_64/system.img    [==============================         ] 75% Unzipping... x86_64/system.img    [==============================         ] 76% Unzipping... x86_64/system.img    [==============================         ] 77% Unzipping... x86_64/system.img    [==============================         ] 77% Unzipping... x86_64/userdata.img  [==============================         ] 77% Unzipping... x86_64/vendor.img    [==============================         ] 77% Unzipping... x86_64/data/local.pro[==============================         ] 77% Unzipping... x86_64/data/misc/Gold[==============================         ] 77% Unzipping... x86_64/data/misc/apns[==============================         ] 77% Unzipping... x86_64/data/misc/emul[==============================         ] 77% Unzipping... x86_64/data/misc/gcec[==============================         ] 77% Unzipping... x86_64/data/misc/mode[==============================         ] 77% Unzipping... x86_64/data/misc/pixe[==============================         ] 78% Unzipping... x86_64/data/misc/pixe[=======================================] 100% Unzipping... x86_64/data/misc/pix
+
+Loading local repository...                                                     [=========                              ] 25% Loading local repository...       [=========                              ] 25% Fetch remote repository...        [=======================================] 100% Fetch remote repository...       
+Auto-selecting single ABI x86_64
+== disk
+/dev/mapper/cow-root  145G   48G   97G  33% /
+== avds
+ci
+== emulator version
+Android emulator version 37.3.10.0 (build_id 16970787) (CL:N/A)
+== booted=1 after 25s
+== boot.log tail
+INFO         |   androidboot.logcat=*:V
+INFO         |   androidboot.opengles.version=196608
+INFO         |   androidboot.qemu=1
+INFO         |   androidboot.qemu.adb.pubkey=QAAAACEvlGEf62vV2kSZpZouL9EgfzrcYWiT92GjYnqPpSwn0euwAPzjNCLbMuQex1GHYNK/tF4oy2It5x6OrpenL4sPXOTM7cX1w2rtACr8+g/0km1lbt8oHG68SK/Ea0J5Itngn6Tu6Or/mQM3NEc1dc0hGv8r0M6ggjSIgTKjY0G9Ymrnhd2bbGTzlOLyx4DRrJyJEjl+9a9Gb3vWXug3iqeHGaiROG8r8Xb/0aG3EopJ7XhCYLNcckbMWj1+I3ea9Wfusx8jHBhgz/N8jyGbmO4bSH5hRLTpbKBJB1e57tQJCG3Y6bCY7ZjksUkyu1VNfSRg7lWQrFv2Y5oLD6+EKcif16zzCCL76k1WDDI+dAmXQaSuI3ZOnp/LVoOzdearfHBRRVQSBt1JFpuyg85SCpBJNOf8UMMPrNx07KfATmzlBz7cwZ1wFnBYNd+0+muy4OeIjFD0bhnw80t3RDC+KXf11jRruibjTZbu3g2QI3Vt1T6iYNprDKF/I405bLXhUOvzrdpaD0BffxMWLj/Bjvt8LmuX56HTDDiKn3hxn3ZK2wHHtyeMTwaVNlEm+X8LrSlkKWrCdAgCE4Q2zct86kxVdAVuGNrqIwmeDjO86XwlXwmwTu/47Jlyk7hqldOK43UxqvbgkcaU1sJ8QlM7VWKZAnkz8DR6VG0LwxONhAkVX/tiYwEAAQA= runner@unknown
+INFO         |   androidboot.qemu.avd_name=ci
+INFO         |   androidboot.qemu.camera_hq_edge_processing=0
+INFO         |   androidboot.qemu.camera_protocol_ver=1
+INFO         |   androidboot.qemu.cpuvulkan.version=4206592
+INFO         |   androidboot.qemu.gltransport.drawFlushInterval=800
+INFO         |   androidboot.qemu.gltransport.name=pipe
+INFO         |   androidboot.qemu.hwcodec.avcdec=2
+INFO         |   androidboot.qemu.hwcodec.hevcdec=2
+INFO         |   androidboot.qemu.hwcodec.vpxdec=2
+INFO         |   androidboot.qemu.settings.system.screen_off_timeout=2147483647
+INFO         |   androidboot.qemu.skin=1080x2400
+INFO         |   androidboot.qemu.virtiowifi=1
+INFO         |   androidboot.qemu.vsync=60
+INFO         |   androidboot.serialno=EMULATOR37X3X10X0
+INFO         |   androidboot.vbmeta.digest=451e57ed688ff746d2c636d52169ade253e2bc5bb30a5c3ff23679ca15d3bcd3
+INFO         |   androidboot.vbmeta.hash_alg=sha256
+INFO         |   androidboot.vbmeta.size=6656
+INFO         |   androidboot.veritymode=enforcing
+WARNING: cannnot unmap ptr 0x7f47dec01000 as it is in the protected range from 0x7f473ec00000 to 0x7f47dee00000
+INFO         | Monitoring duration of emulator setup.
+WARNING      | The emulator now requires a signed jwt token for gRPC access! Use the -grpc flag if you really want an open unprotected grpc port
+INFO         | Using security allow list from: /usr/local/lib/android/sdk/emulator/lib/emulator_access.json
+INFO         | The active JSON Web Key Sets can be found here: /run/user/1001/avd/running/3022/jwks/4bda8fe0-2bf6-4ed5-a212-a8a8bb5e7204/active.jwk
+INFO         | Scanning /run/user/1001/avd/running/3022/jwks/4bda8fe0-2bf6-4ed5-a212-a8a8bb5e7204 for jwk keys.
+INFO         | Started GRPC server at 127.0.0.1:8554, security: Local, auth: +token
+INFO         | Advertising in: /run/user/1001/avd/running/pid_3022.ini
+INFO         | Successfully initialized netsim WiFi
+INFO         | Activated packet streamer for bluetooth emulation
+INFO         | Setting display: 0 configuration to: 1080x2400, dpi: 420x420 
+INFO         | setDisplayActiveConfig: id:0, 1080x2400
+INFO         | emulatorSetupEnvironment: Environment scene is not required
+USER_INFO    | Emulator is performing a full startup. This may take upto two minutes, or more.
+WARNING      | Failed to process .ini file /home/runner/.android/emu-update-last-check.ini for reading.
+WARNING      | Failed to process .ini file /home/runner/.android/emu-update-last-check.ini for reading.
+INFO         | Boot completed in 33092 ms
+INFO         | Increasing screen off timeout, logcat buffer size to 2M.
+Starting a Gradle Daemon (subsequent builds will be faster)
+Calculating task graph as no cached configuration is available for tasks: :android:connectedDebugAndroidTest
+> Task :android:preBuild UP-TO-DATE
+> Task :android:preDebugBuild UP-TO-DATE
+> Task :feedback:preBuild UP-TO-DATE
+> Task :core:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :core:processResources NO-SOURCE
+> Task :feedback:preDebugBuild UP-TO-DATE
+> Task :android:generateDebugResources FROM-CACHE
+> Task :feedback:processDebugNavigationResources FROM-CACHE
+> Task :android:packageDebugResources FROM-CACHE
+> Task :feedback:generateDebugResources FROM-CACHE
+> Task :feedback:packageDebugResources FROM-CACHE
+> Task :android:generateDebugBuildConfig
+> Task :feedback:javaPreCompileDebug FROM-CACHE
+> Task :android:javaPreCompileDebug FROM-CACHE
+> Task :feedback:writeDebugAarMetadata
+> Task :android:processDebugNavigationResources FROM-CACHE
+> Task :android:checkDebugAarMetadata
+> Task :android:mapDebugSourceSetPaths
+> Task :android:compileDebugNavigationResources FROM-CACHE
+> Task :feedback:parseDebugLocalResources FROM-CACHE
+> Task :feedback:generateDebugRFile FROM-CACHE
+> Task :android:mergeDebugResources FROM-CACHE
+> Task :android:createDebugCompatibleScreenManifests
+> Task :android:extractDeepLinksDebug FROM-CACHE
+> Task :feedback:extractDeepLinksDebug FROM-CACHE
+> Task :feedback:compileDebugKotlin FROM-CACHE
+> Task :feedback:compileDebugJavaWithJavac NO-SOURCE
+> Task :feedback:processDebugManifest FROM-CACHE
+> Task :android:parseDebugLocalResources FROM-CACHE
+> Task :android:generateDebugRFile FROM-CACHE
+> Task :feedback:mapDebugSourceSetPaths
+> Task :feedback:compileDebugLibraryResources FROM-CACHE
+> Task :android:preDebugAndroidTestBuild SKIPPED
+> Task :feedback:bundleLibCompileToJarDebug
+> Task :android:generateDebugAndroidTestResources FROM-CACHE
+> Task :android:packageDebugAndroidTestResources FROM-CACHE
+> Task :android:processDebugAndroidTestNavigationResources FROM-CACHE
+> Task :android:parseDebugAndroidTestLocalResources FROM-CACHE
+> Task :android:generateDebugAndroidTestRFile FROM-CACHE
+> Task :android:javaPreCompileDebugAndroidTest FROM-CACHE
+> Task :android:generateDebugAssets UP-TO-DATE
+> Task :feedback:generateDebugAssets UP-TO-DATE
+> Task :feedback:mergeDebugAssets
+> Task :android:mergeDebugAndroidTestManifest
+> Task :android:mergeDebugAssets
+> Task :android:compressDebugAssets FROM-CACHE
+> Task :android:processDebugAndroidTestManifest
+> Task :android:generateDebugGlobalSynthetics FROM-CACHE
+> Task :android:generateDebugAndroidTestBuildConfig FROM-CACHE
+> Task :feedback:processDebugJavaRes
+> Task :android:processDebugMainManifest
+> Task :android:desugarDebugFileDependencies FROM-CACHE
+> Task :feedback:bundleLibRuntimeToDirDebug
+> Task :android:processDebugManifest
+> Task :android:mergeDebugJniLibFolders
+> Task :feedback:mergeDebugJniLibFolders
+> Task :android:processDebugManifestForPackage
+> Task :android:checkDebugDuplicateClasses
+> Task :feedback:mergeDebugNativeLibs NO-SOURCE
+> Task :feedback:copyDebugJniLibsProjectOnly
+> Task :android:validateSigningDebug
+> Task :android:writeDebugAppMetadata
+> Task :android:writeDebugSigningConfigVersions
+> Task :android:generateDebugAndroidTestAssets UP-TO-DATE
+> Task :android:mergeDebugAndroidTestAssets
+> Task :android:compressDebugAndroidTestAssets FROM-CACHE
+> Task :android:generateDebugAndroidTestGlobalSynthetics FROM-CACHE
+> Task :android:checkDebugAndroidTestDuplicateClasses
+> Task :android:desugarDebugAndroidTestFileDependencies FROM-CACHE
+> Task :android:mergeExtDexDebugAndroidTest FROM-CACHE
+> Task :android:checkDebugAndroidTestAarMetadata
+> Task :android:mapDebugAndroidTestSourceSetPaths
+> Task :android:compileDebugAndroidTestNavigationResources FROM-CACHE
+> Task :android:mergeDebugAndroidTestResources FROM-CACHE
+> Task :android:processDebugAndroidTestResources FROM-CACHE
+> Task :android:mergeDebugAndroidTestJniLibFolders
+> Task :android:validateSigningDebugAndroidTest
+> Task :android:writeDebugAndroidTestSigningConfigVersions
+> Task :android:mergeExtDexDebug FROM-CACHE
+> Task :android:processDebugResources
+> Task :core:compileKotlin
+w: file:///home/runner/work/not-a-fraud/not-a-fraud/core/src/main/kotlin/com/maven/notafraud/core/guard/UnlockCheckIn.kt:57:152 Unnecessary safe call on a non-null receiver of type 'DietStatus'.
+w: file:///home/runner/work/not-a-fraud/not-a-fraud/core/src/main/kotlin/com/maven/notafraud/core/guard/UnlockCheckIn.kt:69:135 Unnecessary safe call on a non-null receiver of type 'DietStatus'.
+w: file:///home/runner/work/not-a-fraud/not-a-fraud/core/src/main/kotlin/com/maven/notafraud/core/plan/DayPlanner.kt:252:76 Unnecessary safe call on a non-null receiver of type 'WorkoutStatus'.
+w: file:///home/runner/work/not-a-fraud/not-a-fraud/core/src/main/kotlin/com/maven/notafraud/core/plan/DayPlanner.kt:303:96 Condition is always 'true'.
+w: file:///home/runner/work/not-a-fraud/not-a-fraud/core/src/main/kotlin/com/maven/notafraud/core/plan/Planning.kt:59:54 Unnecessary non-null assertion (!!) on a non-null receiver of type 'DayPlan'.
+
+> Task :core:compileJava NO-SOURCE
+> Task :core:classes UP-TO-DATE
+> Task :core:jar
+> Task :android:mergeDebugNativeLibs
+> Task :android:mergeDebugAndroidTestNativeLibs NO-SOURCE
+> Task :android:stripDebugAndroidTestDebugSymbols NO-SOURCE
+
+> Task :android:stripDebugDebugSymbols
+Unable to strip the following libraries, packaging them as they are: libandroidx.graphics.path.so. Run with --info option to learn more.
+
+> Task :android:mergeLibDexDebugAndroidTest FROM-CACHE
+> Task :android:mergeLibDexDebug
+> Task :android:compileDebugKotlin
+w: file:///home/runner/work/not-a-fraud/not-a-fraud/android/src/main/java/com/maven/notafraud/guard/GuardService.kt:238:104 'var isChecked: Boolean' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/not-a-fraud/not-a-fraud/android/src/main/java/com/maven/notafraud/sense/Sensors.kt:269:24 'fun unsafeCheckOpNoThrow(p0: String, p1: Int, p2: String): Int' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/not-a-fraud/not-a-fraud/android/src/main/java/com/maven/notafraud/ui/PlanScreen.kt:284:42 Unnecessary non-null assertion (!!) on a non-null receiver of type 'DayReview.BlockMark'.
+w: file:///home/runner/work/not-a-fraud/not-a-fraud/android/src/main/java/com/maven/notafraud/ui/PlanScreen.kt:295:87 Unnecessary non-null assertion (!!) on a non-null receiver of type 'DayReview.BlockMark'.
+w: file:///home/runner/work/not-a-fraud/not-a-fraud/android/src/main/java/com/maven/notafraud/ui/PlanScreen.kt:311:43 Unnecessary non-null assertion (!!) on a non-null receiver of type 'DayReview.BlockMark'.
+
+> Task :android:processDebugJavaRes
+> Task :android:mergeDebugJavaResource
+> Task :android:compileDebugJavaWithJavac
+> Task :android:bundleDebugClassesToCompileJar
+
+> Task :android:compileDebugAndroidTestKotlin
+w: file:///home/runner/work/not-a-fraud/not-a-fraud/android/src/androidTest/java/com/maven/notafraud/FlowTest.kt:31:16 'fun createEmptyComposeRule(effectContext: CoroutineContext = ...): ComposeTestRule' is deprecated. Use `androidx.compose.ui.test.junit4.v2.createEmptyComposeRule` instead. The v2 APIs use StandardTestDispatcher instead of UnconfinedTestDispatcher, which aligns with standard coroutine behavior by queuing tasks rather than executing them immediately. Tests relying on immediate execution may require explicit synchronization. Please refer to the migration guide for more details.
+w: file:///home/runner/work/not-a-fraud/not-a-fraud/android/src/androidTest/java/com/maven/notafraud/SmokeTest.kt:22:48 'fun createEmptyComposeRule(effectContext: CoroutineContext = ...): ComposeTestRule' is deprecated. Use `androidx.compose.ui.test.junit4.v2.createEmptyComposeRule` instead. The v2 APIs use StandardTestDispatcher instead of UnconfinedTestDispatcher, which aligns with standard coroutine behavior by queuing tasks rather than executing them immediately. Tests relying on immediate execution may require explicit synchronization. Please refer to the migration guide for more details.
+
+> Task :android:processDebugAndroidTestJavaRes
+> Task :android:mergeDebugAndroidTestJavaResource
+> Task :android:compileDebugAndroidTestJavaWithJavac
+> Task :android:dexBuilderDebugAndroidTest FROM-CACHE
+> Task :android:mergeProjectDexDebugAndroidTest FROM-CACHE
+> Task :android:packageDebugAndroidTest
+> Task :android:createDebugAndroidTestApkListingFileRedirect
+> Task :android:dexBuilderDebug
+> Task :android:mergeProjectDexDebug
+> Task :android:packageDebug
+> Task :android:createDebugApkListingFileRedirect
+
+> Task :android:connectedDebugAndroidTest
+Running tests on devices: ci(AVD) - 14
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_2-1796362638245.json
+
+[Incubating] Problems report is available at: file:///home/runner/work/not-a-fraud/not-a-fraud/build/reports/problems/problems-report.html
+
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.
+
+You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+
+For more on this, please refer to https://docs.gradle.org/9.8.2/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
+
+BUILD SUCCESSFUL in 2m 40s
+92 actionable tasks: 52 executed, 40 from cache
+Configuration cache entry stored.
+--------- beginning of main
+12-04 05:39:03.241  6035  6058 I TestRunner: run started: 5 tests
+12-04 05:39:03.242  6035  6058 I TestRunner: started: blockScreenShowsWaysOut(com.maven.notafraud.FlowTest)
+12-04 05:39:06.880  6035  6058 I TestRunner: finished: blockScreenShowsWaysOut(com.maven.notafraud.FlowTest)
+12-04 05:39:06.885  6035  6058 I TestRunner: started: addTaskAppearsInList(com.maven.notafraud.FlowTest)
+12-04 05:39:22.068  6035  6058 I TestRunner: finished: addTaskAppearsInList(com.maven.notafraud.FlowTest)
+12-04 05:39:22.136  6035  6058 I TestRunner: started: mapAndRoutineRender(com.maven.notafraud.FlowTest)
+12-04 05:39:35.386  6035  6058 I TestRunner: finished: mapAndRoutineRender(com.maven.notafraud.FlowTest)
+12-04 05:39:35.409  6035  6058 I TestRunner: started: onboardingFinishes(com.maven.notafraud.SmokeTest)
+12-04 05:39:41.148  6035  6058 I TestRunner: finished: onboardingFinishes(com.maven.notafraud.SmokeTest)
+12-04 05:39:41.153  6035  6058 I TestRunner: started: everyTabRenders(com.maven.notafraud.SmokeTest)
+12-04 05:39:47.693  6035  6058 I TestRunner: finished: everyTabRenders(com.maven.notafraud.SmokeTest)
+12-04 05:39:47.719  6035  6058 I TestRunner: run finished: 5 tests, 0 failed, 0 ignored
